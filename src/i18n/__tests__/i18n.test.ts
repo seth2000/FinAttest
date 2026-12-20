@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dataset } from '../../core/dataset';
 import { comparePair, compileView, evaluateDraftFormula } from '../../core/engine';
+import { formatMillionUnit } from '../../core/format';
 import { localizeFormula, localizePreset } from '../data';
 import {
   enMessages,
@@ -20,11 +21,17 @@ describe('bilingual message dictionary', () => {
       }
     }
     expect(translate('zh-CN', 'lens.blockerOne', { count: 2 })).toBe('阻断项 2');
+    expect(translate('zh-CN', 'hero.usableCaption', { metric: 'EBITDA' })).toBe(
+      '本快照中有可用 EBITDA 的发行人组。',
+    );
   });
 
   it('localizes manifests, presets, formulas and parsed formula errors', () => {
     expect(localizePreset(dataset.manifest.presets[0], 'zh-CN').label).toContain('当前');
     expect(localizeFormula(dataset.formulas[0], 'zh-CN').name).toBe('标准化 EBITDA');
+    expect(formatMillionUnit('USD', 'zh-CN')).toBe('百万美元');
+    expect(formatMillionUnit('JPY', 'zh-CN')).toBe('百万日元');
+    expect(formatMillionUnit('USD', 'en')).toBe('USD million');
     expect(localizeFormulaError('Formula error at character 21: The formula ends before an operand.', 'zh-CN')).toContain(
       '第 21 个字符',
     );

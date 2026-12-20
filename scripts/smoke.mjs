@@ -317,7 +317,7 @@ try {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
   assert.match(await page.locator('h1').innerText(), /可比的数字/);
-  assert.match(await page.locator('.case-file-caption').innerText(), /可用的 EBITDA/);
+  assert.match(await page.locator('.case-file-caption').innerText(), /有可用 EBITDA 的发行人组/);
   await auditAccessibility('Chinese default snapshot');
   step('the chosen language persists across a reload');
 

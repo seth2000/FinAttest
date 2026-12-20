@@ -4,7 +4,7 @@ import {
 } from './dataset';
 import { collectIdentifiers, FormulaError, parseFormula } from './formula';
 import type { FormulaNode } from './formula';
-import { humanizeEnum } from './format';
+import { formatMillionUnit, humanizeEnum } from './format';
 import {
   localizeEvent,
   localizeFormula,
@@ -888,7 +888,7 @@ export function compileView(data: Dataset, asOf: string, locale: Locale = 'en'):
         amount: primary.observation.amount,
         normalizedValue: primary.normalizedValue,
         currency: primary.observation.currency,
-        unitLabel: translate(locale, 'paper.million', { currency: primary.observation.currency }),
+        unitLabel: formatMillionUnit(primary.observation.currency, locale),
         changeNote: selected.changeNote ?? null,
         evidence,
         primary,

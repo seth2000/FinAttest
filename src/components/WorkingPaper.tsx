@@ -3,6 +3,7 @@ import { Check, CircleAlert, FileText, Minus } from 'lucide-react';
 import {
   formatDateShort,
   formatMillions,
+  formatMillionUnit,
   formatMetricValue,
   humanizeEnum,
 } from '../core/format';
@@ -77,7 +78,7 @@ function SourceCard({ comparison }: { comparison: ObservationComparison }) {
       <div className="source-reported">
         <span>{observation.label}</span>
         <strong>
-          {reported} <small>{t('paper.million', { currency: observation.currency })}</small>
+          {reported} <small>{formatMillionUnit(observation.currency, locale)}</small>
         </strong>
       </div>
       <blockquote>“{observation.excerpt}”</blockquote>

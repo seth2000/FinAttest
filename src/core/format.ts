@@ -50,6 +50,22 @@ export function formatMillions(amount: number, currency: string): string {
   return `${sign}${symbol}${formatted}m`;
 }
 
+const CURRENCY_NAMES_ZH: Record<string, string> = {
+  USD: '美元',
+  EUR: '欧元',
+  GBP: '英镑',
+  JPY: '日元',
+  AUD: '澳元',
+  ZAR: '南非兰特',
+  CNY: '人民币',
+  HKD: '港元',
+};
+
+export function formatMillionUnit(currency: string, locale: Locale = 'en'): string {
+  if (locale === 'zh-CN') return `百万${CURRENCY_NAMES_ZH[currency] ?? currency}`;
+  return `${currency} million`;
+}
+
 export function formatPercent(value: number, digits = 1): string {
   return `${value.toFixed(digits)}%`;
 }

@@ -104,7 +104,7 @@ The mock bridge is in-process on loopback and is closed in a `finally` block. It
 
 `tsc --noEmit` completed with no errors, followed by a successful Vite 8 production build. The output is a static `dist/` directory with relative asset paths. The main generated assets at the final run were:
 
-- JavaScript: `index-CswEnY7p.js`, **358.30 kB** (109.40 kB gzip);
+- JavaScript: `index-BZCkJVgV.js`, **358.43 kB** (109.52 kB gzip);
 - CSS: `index-CkcJ504O.css`, **60.13 kB** (11.77 kB gzip);
 - self-hosted font subsets and `favicon.svg`; no external font or script request.
 
