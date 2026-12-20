@@ -10,15 +10,25 @@ import type { Dataset } from '../core/types';
 
 const ocrConfig = ocrConfigJson as OcrConfig;
 
-const DOC_LINKS: { file: string; kicker: MessageKey; title: MessageKey }[] = [
-  { file: 'docs/PLAN.md', kicker: 'method.docPlanKicker', title: 'method.docPlanTitle' },
+const DOC_LINKS: { file: string; zhFile?: string; kicker: MessageKey; title: MessageKey }[] = [
+  {
+    file: 'docs/PLAN.md',
+    zhFile: 'docs/PLAN.zh-CN.md',
+    kicker: 'method.docPlanKicker',
+    title: 'method.docPlanTitle',
+  },
   { file: 'docs/DATA_GUIDE.md', kicker: 'method.docDataKicker', title: 'method.docDataTitle' },
   {
     file: 'docs/VALIDATION.md',
     kicker: 'method.docValidationKicker',
     title: 'method.docValidationTitle',
   },
-  { file: 'docs/OCR.md', kicker: 'method.docOcrKicker', title: 'method.docOcrTitle' },
+  {
+    file: 'docs/OCR.md',
+    zhFile: 'docs/OCR.zh-CN.md',
+    kicker: 'method.docOcrKicker',
+    title: 'method.docOcrTitle',
+  },
 ];
 
 const PROOF_KEYS = [1, 2, 3, 4, 5] as const;
@@ -132,21 +142,24 @@ export function MethodSection({ data }: { data: Dataset }) {
               <span>{t('method.goDeeper')}</span>
             </div>
             <div className="method-links">
-              {DOC_LINKS.map((link) => (
-                <a
-                  className="doc-link"
-                  href={`${repo}/blob/main/${link.file}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  key={link.file}
-                >
-                  <span className="doc-link-copy">
-                    <small>{t(link.kicker)}</small>
-                    <strong>{t(link.title)}</strong>
-                  </span>
-                  <ArrowUpRight size={18} aria-hidden="true" />
-                </a>
-              ))}
+              {DOC_LINKS.map((link) => {
+                const file = locale === 'zh-CN' && link.zhFile ? link.zhFile : link.file;
+                return (
+                  <a
+                    className="doc-link"
+                    href={`${repo}/blob/main/${file}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    key={link.file}
+                  >
+                    <span className="doc-link-copy">
+                      <small>{t(link.kicker)}</small>
+                      <strong>{t(link.title)}</strong>
+                    </span>
+                    <ArrowUpRight size={18} aria-hidden="true" />
+                  </a>
+                );
+              })}
             </div>
           </div>
         </div>

@@ -99,7 +99,7 @@ npm run smoke       # 可选：Chrome/Edge 双语浏览器检查与 axe 无障�
 | [`scripts/verify-data.ts`](scripts/verify-data.ts) | 数据完整性和两个时点快照的命令行输出。 |
 | [`scripts/ocr.ts`](scripts/ocr.ts)、[`scripts/ocr-example.ts`](scripts/ocr-example.ts) | 可选 OCR CLI 与本地模拟桥接示例。 |
 | [`scripts/smoke.mjs`](scripts/smoke.mjs) | 对构建产物运行浏览器、双语、响应式与无障碍检查。 |
-| [`docs/PLAN.md`](docs/PLAN.md) | 重构后的单人可执行计划 v3（英文）。 |
+| [`docs/PLAN.md`](docs/PLAN.md) · [中文](docs/PLAN.zh-CN.md) | 重构后的单人可执行计划 v3：对 v2 的复盘、假设、门槛、阶段与风险。 |
 | [`docs/DATA_GUIDE.md`](docs/DATA_GUIDE.md) | 数据契约、证据规则、公式语言和扩展方式（英文）。 |
 | [`docs/VALIDATION.md`](docs/VALIDATION.md) | 实际运行记录、通过项和边界（英文）。 |
 
@@ -114,7 +114,7 @@ npm run smoke       # 可选：Chrome/Edge 双语浏览器检查与 axe 无障�
 - 账号、复核工作流、商业 API、SLA、计费或来源再分发授权；
 - 把 OCR 文本自动转换为事实或绕过证据门槛的路径。
 
-原型证明的是：这些窄规则在合成样例上按描述工作。真实需求、付费意愿、真实申报准确率、运营成本和授权，都是 [`docs/PLAN.md`](docs/PLAN.md) 中下一阶段的验证门槛。
+原型证明的是：这些窄规则在合成样例上按描述工作。真实需求、付费意愿、真实申报准确率、运营成本和授权，都是 [`docs/PLAN.zh-CN.md`](docs/PLAN.zh-CN.md) 中下一阶段的验证门槛。
 
 ## 部署与状态
 

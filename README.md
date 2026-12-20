@@ -118,7 +118,7 @@ There is no runtime backend. The browser bundles the JSON files and evaluates th
 | [`scripts/verify-data.ts`](scripts/verify-data.ts) | Human-readable CLI output of pack integrity and the two snapshots. |
 | [`scripts/ocr.ts`](scripts/ocr.ts), [`scripts/ocr-example.ts`](scripts/ocr-example.ts) | Opt-in OCR CLI and runnable local mock bridge example. |
 | [`scripts/smoke.mjs`](scripts/smoke.mjs) | Playwright smoke test against the built bundle using a locally installed Chrome/Edge. |
-| [`docs/PLAN.md`](docs/PLAN.md) | Refactored, solo-feasible plan v3: review of v2, hypotheses, gates, phases, risks. |
+| [`docs/PLAN.md`](docs/PLAN.md) · [中文](docs/PLAN.zh-CN.md) | Refactored, solo-feasible plan v3: review of v2, hypotheses, gates, phases, risks. |
 | [`docs/DATA_GUIDE.md`](docs/DATA_GUIDE.md) | Data contract, evidence rules, formula language, and how to extend the pack. |
 | [`docs/OCR.md`](docs/OCR.md) | OCR configuration reference, HTTP contract, states, example and hard boundaries (also [中文](docs/OCR.zh-CN.md)). |
 | [`docs/VALIDATION.md`](docs/VALIDATION.md) | Commands run, observed results, passed scenarios, and limits. |

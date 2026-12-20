@@ -1,5 +1,7 @@
 # FinAttest — Implementation Plan v3
 
+**English** | [简体中文](PLAN.zh-CN.md)
+
 **Status:** Working plan for validation and staged delivery
 **Date:** 20 December 2026
 **Supersedes:** Global Standardised Financial Data Service Plan v2 (3 December 2026)

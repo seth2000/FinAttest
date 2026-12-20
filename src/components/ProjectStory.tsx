@@ -26,7 +26,9 @@ export function ProjectStory({
   const copy = storyCopy[locale];
   const manifest = localizeManifest(data.manifest, locale);
   const repo = manifest.repositoryUrl.replace(/\/$/, '');
-  const planUrl = `${repo}/blob/main/docs/PLAN.md`;
+  const planUrl = `${repo}/blob/main/docs/${
+    locale === 'zh-CN' ? 'PLAN.zh-CN.md' : 'PLAN.md'
+  }`;
   const validationUrl = `${repo}/blob/main/docs/VALIDATION.md`;
   const issuesUrl = `${repo}/issues`;
   const usable = view.stats.usableByMetric.EBITDA_STD ?? 0;

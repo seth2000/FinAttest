@@ -285,7 +285,14 @@ try {
   assert.match(await page.getByTestId('issuer-card-GRP_KNS').innerText(), /需复核/);
   assert.match(await page.getByTestId('issuer-card-GRP_AURE').innerText(), /不适用/);
   assert.equal(await page.locator('.formula-copy h3').innerText(), '标准化 EBITDA');
-  assert.equal(await page.locator('.evidence-file h3').innerText(), '营业利润');
+  assert.equal(await page.locator('.evidence-file h3').innerText(), '营业收入');
+  const zhDocLinks = await page.locator('.method-links a').evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href') ?? ''),
+  );
+  assert.ok(zhDocLinks[0].endsWith('/blob/main/docs/PLAN.zh-CN.md'), zhDocLinks[0]);
+  assert.ok(zhDocLinks[1].endsWith('/blob/main/docs/DATA_GUIDE.md'), zhDocLinks[1]);
+  assert.ok(zhDocLinks[2].endsWith('/blob/main/docs/VALIDATION.md'), zhDocLinks[2]);
+  assert.ok(zhDocLinks[3].endsWith('/blob/main/docs/OCR.zh-CN.md'), zhDocLinks[3]);
   const ocrPanel = await page.locator('.ocr-boundary').innerText();
   assert.match(ocrPanel, /默认关闭/);
   assert.match(ocrPanel, /配置为关闭/);
@@ -341,6 +348,11 @@ try {
   await page.getByTestId('locale-en').click();
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   assert.match(await page.locator('h1').innerText(), /Comparable numbers/);
+  const enDocLinks = await page.locator('.method-links a').evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href') ?? ''),
+  );
+  assert.ok(enDocLinks[0].endsWith('/blob/main/docs/PLAN.md'), enDocLinks[0]);
+  assert.ok(enDocLinks[3].endsWith('/blob/main/docs/OCR.md'), enDocLinks[3]);
   await noOverflow('390px English mobile');
   await auditAccessibility('390px English mobile overview');
   if (capture) {
@@ -379,6 +391,10 @@ try {
   assert.match(await page.getByTestId('story-proof-GRP_MRDN').innerText(), /\$972m/);
   assert.match(await page.getByTestId('story-proof-GRP_KNS').innerText(), /Review required/);
   assert.match(await page.getByTestId('story-proof-GRP_AURE').innerText(), /Not applicable/);
+  assert.match(
+    await page.getByRole('link', { name: 'Read the full plan' }).getAttribute('href'),
+    /\/blob\/main\/docs\/PLAN\.md$/,
+  );
   step('the About page explains why, now and next in English with live proof cards and staged phases');
   await auditAccessibility('English project story');
   if (capture) {
@@ -411,6 +427,10 @@ try {
   assert.match(await page.locator('.story-dossier').innerText(), /01/);
   assert.match(await page.getByTestId('story-proof-GRP_KNS').innerText(), /需复核/);
   assert.match(await page.getByTestId('story-proof-GRP_AURE').innerText(), /不适用/);
+  assert.match(
+    await page.getByRole('link', { name: '阅读完整计划' }).getAttribute('href'),
+    /\/blob\/main\/docs\/PLAN\.zh-CN\.md$/,
+  );
   step('the About page switches to natural Chinese, including the status dossier and proof cards');
   await auditAccessibility('Chinese project story');
   if (capture) {
