@@ -1,0 +1,39 @@
+[
+  {
+    "id": "EBITDA_STD",
+    "version": "2.0.0",
+    "name": "Standardised EBITDA",
+    "shortName": "EBITDA",
+    "description": "Operating profit plus depreciation and amortisation. No add-back for impairment, share-based payments or other one-offs.",
+    "expression": "OPERATING_PROFIT + DEPRECIATION + AMORTISATION",
+    "unit": "currency",
+    "applicableTemplates": ["CORPORATE", "MINING"],
+    "tags": ["core", "income statement"],
+    "order": 1
+  },
+  {
+    "id": "EBITDA_MARGIN",
+    "version": "1.0.0",
+    "name": "EBITDA margin",
+    "shortName": "EBITDA margin",
+    "description": "Standardised EBITDA as a percentage of reported revenue.",
+    "expression": "EBITDA_STD / REVENUE * 100",
+    "unit": "percent",
+    "applicableTemplates": ["CORPORATE", "MINING"],
+    "tags": ["core", "margin"],
+    "order": 2
+  },
+  {
+    "id": "GROSS_MARGIN",
+    "version": "1.0.0",
+    "name": "Gross margin",
+    "shortName": "Gross margin",
+    "description": "Reported gross profit as a percentage of revenue. Available only when expenses are presented by function.",
+    "expression": "GROSS_PROFIT / REVENUE * 100",
+    "unit": "percent",
+    "applicableTemplates": ["CORPORATE", "MINING"],
+    "applicableExpenseViews": ["BY_FUNCTION"],
+    "tags": ["core", "margin"],
+    "order": 3
+  }
+]

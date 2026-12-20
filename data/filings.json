@@ -1,0 +1,90 @@
+[
+  {
+    "id": "FIL_MRDN_AR26",
+    "eventId": "EVT_MRDN_FY2026",
+    "kind": "ANNUAL_REPORT",
+    "title": "Meridian Critical Minerals — FY2026 Annual Report",
+    "publishedAt": "2026-08-18T00:00:00Z",
+    "sourceTier": "DIGITAL_PDF",
+    "language": "en",
+    "contentHash": "52b2444793a1f9a9d170e0ec6e5fc6d35c0e6540535008e6750465f41c38d2c6",
+    "pageCount": 168
+  },
+  {
+    "id": "FIL_MRDN_20F",
+    "eventId": "EVT_MRDN_FY2026",
+    "kind": "FORM_20F",
+    "title": "Meridian Critical Minerals — FY2026 Form 20-F",
+    "publishedAt": "2026-08-19T00:30:00Z",
+    "sourceTier": "STRUCTURED_XBRL",
+    "language": "en",
+    "contentHash": "0fb603b1fbfda189a88c06b61794ef1edbeb67abeb696007ab77d21226239200",
+    "pageCount": 142
+  },
+  {
+    "id": "FIL_MRDN_ASX_RELEASE",
+    "eventId": "EVT_MRDN_FY2026",
+    "kind": "EXCHANGE_RELEASE",
+    "title": "ASX filing copy — FY2026 Annual Report",
+    "publishedAt": "2026-08-18T01:00:00Z",
+    "sourceTier": "DIGITAL_PDF",
+    "language": "en",
+    "contentHash": "52b2444793a1f9a9d170e0ec6e5fc6d35c0e6540535008e6750465f41c38d2c6",
+    "pageCount": 168
+  },
+  {
+    "id": "FIL_CFF_10K_2025",
+    "eventId": "EVT_CFF_FY2025",
+    "kind": "ANNUAL_REPORT",
+    "title": "Cedar & Finch Foods — FY2025 Form 10-K",
+    "publishedAt": "2026-02-18T13:00:00Z",
+    "sourceTier": "STRUCTURED_XBRL",
+    "language": "en",
+    "contentHash": "a779af67e198fe26ed392fac12241ecba694ed3ded0656c5fbceded2f9e0346a",
+    "pageCount": 118
+  },
+  {
+    "id": "FIL_CFF_REVISION_2026",
+    "eventId": "EVT_CFF_FY2025",
+    "kind": "ANNUAL_REPORT_REVISION",
+    "title": "Cedar & Finch Foods — FY2025 revised comparatives",
+    "publishedAt": "2026-05-12T13:00:00Z",
+    "sourceTier": "STRUCTURED_XBRL",
+    "language": "en",
+    "contentHash": "53790a29994f446b545e2c623ed8938df269f24d64e7487fa23d96ab5777a487",
+    "pageCount": 121
+  },
+  {
+    "id": "FIL_KNS_AR26",
+    "eventId": "EVT_KNS_FY2026",
+    "kind": "ANNUAL_REPORT",
+    "title": "Kanso Marketplace K.K. — FY2026 Annual Report",
+    "publishedAt": "2026-06-24T09:00:00Z",
+    "sourceTier": "DIGITAL_PDF",
+    "language": "ja",
+    "contentHash": "ca0ea0e58e6535a07b281916866ed7c1a39ed0cf9ac26d7d6513e6b2b14a26f0",
+    "pageCount": 142
+  },
+  {
+    "id": "FIL_KNS_PRELIM26",
+    "eventId": "EVT_KNS_FY2026",
+    "kind": "PRELIMINARY_RELEASE",
+    "title": "Kanso Marketplace K.K. — FY2026 preliminary results",
+    "publishedAt": "2026-05-08T08:00:00Z",
+    "sourceTier": "DIGITAL_PDF",
+    "language": "ja",
+    "contentHash": "df7b2220579468ea850b3601a015efd4253bb303f3015e28fd43dd472f833d3f",
+    "pageCount": 34
+  },
+  {
+    "id": "FIL_AURE_AR25",
+    "eventId": "EVT_AURE_FY2025",
+    "kind": "ANNUAL_REPORT",
+    "title": "Aurelia Bank plc — FY2025 Annual Report",
+    "publishedAt": "2026-02-27T08:00:00Z",
+    "sourceTier": "DIGITAL_PDF",
+    "language": "en",
+    "contentHash": "cf2dabf0b89f078928e9376e081ee0c760568e292499e04ccc25a6ca804f76dd",
+    "pageCount": 224
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "name": "FinAttest Validation Pack",
+  "version": "0.1.0",
+  "releasedAt": "2026-12-20",
+  "synthetic": true,
+  "eyebrow": "Validation prototype · Data pack 01",
+  "title": "Comparable numbers, with the caveats attached.",
+  "description": "A small, file-driven test of one question: can standardised EBITDA be traced to its evidence, challenged when inputs disagree, and compared without hiding what makes two issuers different?",
+  "repositoryUrl": "https://github.com/seth2000/FinAttest",
+  "defaultAsOf": "2026-12-20T23:59:59Z",
+  "evidenceTolerancePct": 0.5,
+  "notice": "Synthetic fixtures for method validation only. Not real issuer data or investment advice.",
+  "presets": [
+    {
+      "id": "current",
+      "label": "20 Dec 2026 · Current",
+      "shortLabel": "Current snapshot",
+      "at": "2026-12-20T23:59:59Z",
+      "description": "Everything public by the pack date, including Cedar & Finch's revision."
+    },
+    {
+      "id": "pre-revision",
+      "label": "1 Mar 2026 · Before revision",
+      "shortLabel": "Before revision",
+      "at": "2026-03-01T23:59:59Z",
+      "description": "Only filings public by 1 March 2026. FY2026 events are not yet knowable."
+    }
+  ]
+}

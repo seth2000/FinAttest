@@ -1,0 +1,10 @@
+[
+  {
+    "id": "CHK_GROSS_PROFIT",
+    "name": "Gross profit identity",
+    "description": "Revenue less cost of sales equals reported gross profit, within a 0.1% rounding tolerance.",
+    "expression": "REVENUE - COST_OF_SALES - GROSS_PROFIT",
+    "tolerancePct": 0.1,
+    "applicableTemplates": ["CORPORATE", "MINING"]
+  }
+]

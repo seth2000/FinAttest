@@ -1,0 +1,546 @@
+[
+  {
+    "logicalId": "EVT_MRDN_FY2026:REVENUE",
+    "item": "REVENUE",
+    "version": 1,
+    "knownFrom": "2026-08-19T00:30:00Z",
+    "primaryFilingId": "FIL_MRDN_20F",
+    "observations": [
+      {
+        "filingId": "FIL_MRDN_20F",
+        "amount": 2740,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Revenue",
+        "excerpt": "Revenue 2,740.0",
+        "page": 80,
+        "section": "Consolidated statements of profit or loss",
+        "method": "XBRL"
+      },
+      {
+        "filingId": "FIL_MRDN_AR26",
+        "amount": 2740,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Sales revenue",
+        "excerpt": "Sales revenue 2,740.0",
+        "page": 96,
+        "section": "Consolidated income statement",
+        "method": "PDF_TABLE"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_MRDN_FY2026:COST_OF_SALES",
+    "item": "COST_OF_SALES",
+    "version": 1,
+    "knownFrom": "2026-08-19T00:30:00Z",
+    "primaryFilingId": "FIL_MRDN_20F",
+    "observations": [
+      {
+        "filingId": "FIL_MRDN_20F",
+        "amount": 1915,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Cost of sales",
+        "excerpt": "Cost of sales (1,915.0)",
+        "page": 80,
+        "section": "Consolidated statements of profit or loss",
+        "method": "XBRL"
+      },
+      {
+        "filingId": "FIL_MRDN_AR26",
+        "amount": 1915,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Cost of sales",
+        "excerpt": "Cost of sales (1,915.0)",
+        "page": 96,
+        "section": "Consolidated income statement",
+        "method": "PDF_TABLE"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_MRDN_FY2026:GROSS_PROFIT",
+    "item": "GROSS_PROFIT",
+    "version": 1,
+    "knownFrom": "2026-08-19T00:30:00Z",
+    "primaryFilingId": "FIL_MRDN_20F",
+    "observations": [
+      {
+        "filingId": "FIL_MRDN_20F",
+        "amount": 825,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Gross profit",
+        "excerpt": "Gross profit 825.0",
+        "page": 80,
+        "section": "Consolidated statements of profit or loss",
+        "method": "XBRL"
+      },
+      {
+        "filingId": "FIL_MRDN_AR26",
+        "amount": 825,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Gross profit",
+        "excerpt": "Gross profit 825.0",
+        "page": 96,
+        "section": "Consolidated income statement",
+        "method": "PDF_TABLE"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_MRDN_FY2026:OPERATING_PROFIT",
+    "item": "OPERATING_PROFIT",
+    "version": 1,
+    "knownFrom": "2026-08-19T00:30:00Z",
+    "primaryFilingId": "FIL_MRDN_20F",
+    "observations": [
+      {
+        "filingId": "FIL_MRDN_20F",
+        "amount": 612,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Operating profit",
+        "excerpt": "Operating profit 612.0",
+        "page": 81,
+        "section": "Consolidated statements of profit or loss",
+        "method": "XBRL"
+      },
+      {
+        "filingId": "FIL_MRDN_AR26",
+        "amount": 612,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Operating profit",
+        "excerpt": "Operating profit 612.0",
+        "page": 97,
+        "section": "Consolidated income statement",
+        "method": "PDF_TABLE"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_MRDN_FY2026:DEPRECIATION",
+    "item": "DEPRECIATION",
+    "version": 1,
+    "knownFrom": "2026-08-19T00:30:00Z",
+    "primaryFilingId": "FIL_MRDN_20F",
+    "observations": [
+      {
+        "filingId": "FIL_MRDN_20F",
+        "amount": 318,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Depreciation",
+        "excerpt": "Depreciation (318.0)",
+        "page": 104,
+        "section": "Note 7 — Operating expenses by nature",
+        "method": "XBRL"
+      },
+      {
+        "filingId": "FIL_MRDN_AR26",
+        "amount": 318,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Depreciation expense",
+        "excerpt": "Depreciation expense 318.0",
+        "page": 122,
+        "section": "Note 7 — Operating expenses by nature",
+        "method": "PDF_TABLE"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_MRDN_FY2026:AMORTISATION",
+    "item": "AMORTISATION",
+    "version": 1,
+    "knownFrom": "2026-08-19T00:30:00Z",
+    "primaryFilingId": "FIL_MRDN_20F",
+    "observations": [
+      {
+        "filingId": "FIL_MRDN_20F",
+        "amount": 42,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Amortisation",
+        "excerpt": "Amortisation (42.0)",
+        "page": 104,
+        "section": "Note 7 — Operating expenses by nature",
+        "method": "XBRL"
+      },
+      {
+        "filingId": "FIL_MRDN_AR26",
+        "amount": 42,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Amortisation of intangible assets",
+        "excerpt": "Amortisation of intangible assets 42.0",
+        "page": 122,
+        "section": "Note 7 — Operating expenses by nature",
+        "method": "PDF_TABLE"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_MRDN_FY2026:IMPAIRMENT",
+    "item": "IMPAIRMENT",
+    "version": 1,
+    "knownFrom": "2026-08-19T00:30:00Z",
+    "primaryFilingId": "FIL_MRDN_20F",
+    "observations": [
+      {
+        "filingId": "FIL_MRDN_20F",
+        "amount": 95,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Impairment losses",
+        "excerpt": "Impairment losses (95.0)",
+        "page": 105,
+        "section": "Note 8 — Impairment",
+        "method": "XBRL"
+      },
+      {
+        "filingId": "FIL_MRDN_AR26",
+        "amount": 95,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Impairment charge",
+        "excerpt": "Impairment charge (95.0)",
+        "page": 123,
+        "section": "Note 8 — Impairment",
+        "method": "PDF_TABLE"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_CFF_FY2025:REVENUE",
+    "item": "REVENUE",
+    "version": 1,
+    "knownFrom": "2026-02-18T13:00:00Z",
+    "primaryFilingId": "FIL_CFF_10K_2025",
+    "observations": [
+      {
+        "filingId": "FIL_CFF_10K_2025",
+        "amount": 4820,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Revenue",
+        "excerpt": "Revenue 4,820.0",
+        "page": 52,
+        "section": "Consolidated statements of operations",
+        "method": "XBRL"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_CFF_FY2025:REVENUE",
+    "item": "REVENUE",
+    "version": 2,
+    "knownFrom": "2026-05-12T13:00:00Z",
+    "primaryFilingId": "FIL_CFF_REVISION_2026",
+    "changeNote": "Customer rebate accrual corrected under ASC 606; revenue increased by $16.0m.",
+    "observations": [
+      {
+        "filingId": "FIL_CFF_REVISION_2026",
+        "amount": 4836,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Revenue",
+        "excerpt": "Revenue 4,836.0",
+        "page": 52,
+        "section": "Consolidated statements of operations — revised",
+        "method": "XBRL"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_CFF_FY2025:COST_OF_SALES",
+    "item": "COST_OF_SALES",
+    "version": 1,
+    "knownFrom": "2026-02-18T13:00:00Z",
+    "primaryFilingId": "FIL_CFF_10K_2025",
+    "observations": [
+      {
+        "filingId": "FIL_CFF_10K_2025",
+        "amount": 3126,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Cost of sales",
+        "excerpt": "Cost of sales (3,126.0)",
+        "page": 52,
+        "section": "Consolidated statements of operations",
+        "method": "XBRL"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_CFF_FY2025:GROSS_PROFIT",
+    "item": "GROSS_PROFIT",
+    "version": 1,
+    "knownFrom": "2026-02-18T13:00:00Z",
+    "primaryFilingId": "FIL_CFF_10K_2025",
+    "observations": [
+      {
+        "filingId": "FIL_CFF_10K_2025",
+        "amount": 1694,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Gross profit",
+        "excerpt": "Gross profit 1,694.0",
+        "page": 52,
+        "section": "Consolidated statements of operations",
+        "method": "XBRL"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_CFF_FY2025:GROSS_PROFIT",
+    "item": "GROSS_PROFIT",
+    "version": 2,
+    "knownFrom": "2026-05-12T13:00:00Z",
+    "primaryFilingId": "FIL_CFF_REVISION_2026",
+    "changeNote": "Gross profit increased by $16.0m following the customer rebate correction.",
+    "observations": [
+      {
+        "filingId": "FIL_CFF_REVISION_2026",
+        "amount": 1710,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Gross profit",
+        "excerpt": "Gross profit 1,710.0",
+        "page": 52,
+        "section": "Consolidated statements of operations — revised",
+        "method": "XBRL"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_CFF_FY2025:OPERATING_PROFIT",
+    "item": "OPERATING_PROFIT",
+    "version": 1,
+    "knownFrom": "2026-02-18T13:00:00Z",
+    "primaryFilingId": "FIL_CFF_10K_2025",
+    "observations": [
+      {
+        "filingId": "FIL_CFF_10K_2025",
+        "amount": 728,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Operating profit",
+        "excerpt": "Operating profit 728.0",
+        "page": 53,
+        "section": "Consolidated statements of operations",
+        "method": "XBRL"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_CFF_FY2025:OPERATING_PROFIT",
+    "item": "OPERATING_PROFIT",
+    "version": 2,
+    "knownFrom": "2026-05-12T13:00:00Z",
+    "primaryFilingId": "FIL_CFF_REVISION_2026",
+    "changeNote": "Operating profit increased by $16.0m following the customer rebate correction.",
+    "observations": [
+      {
+        "filingId": "FIL_CFF_REVISION_2026",
+        "amount": 744,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Operating profit",
+        "excerpt": "Operating profit 744.0",
+        "page": 53,
+        "section": "Consolidated statements of operations — revised",
+        "method": "XBRL"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_CFF_FY2025:DEPRECIATION",
+    "item": "DEPRECIATION",
+    "version": 1,
+    "knownFrom": "2026-02-18T13:00:00Z",
+    "primaryFilingId": "FIL_CFF_10K_2025",
+    "observations": [
+      {
+        "filingId": "FIL_CFF_10K_2025",
+        "amount": 165,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Depreciation",
+        "excerpt": "Depreciation 165.0",
+        "page": 78,
+        "section": "Note 6 — Property, plant and equipment",
+        "method": "XBRL"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_CFF_FY2025:AMORTISATION",
+    "item": "AMORTISATION",
+    "version": 1,
+    "knownFrom": "2026-02-18T13:00:00Z",
+    "primaryFilingId": "FIL_CFF_10K_2025",
+    "observations": [
+      {
+        "filingId": "FIL_CFF_10K_2025",
+        "amount": 48,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Amortisation",
+        "excerpt": "Amortisation 48.0",
+        "page": 78,
+        "section": "Note 7 — Intangible assets",
+        "method": "XBRL"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_CFF_FY2025:IMPAIRMENT",
+    "item": "IMPAIRMENT",
+    "version": 1,
+    "knownFrom": "2026-02-18T13:00:00Z",
+    "primaryFilingId": "FIL_CFF_10K_2025",
+    "observations": [
+      {
+        "filingId": "FIL_CFF_10K_2025",
+        "amount": 24,
+        "unit": "MILLIONS",
+        "currency": "USD",
+        "label": "Impairment charges",
+        "excerpt": "Impairment charges 24.0",
+        "page": 53,
+        "section": "Consolidated statements of operations",
+        "method": "XBRL"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_KNS_FY2026:REVENUE",
+    "item": "REVENUE",
+    "version": 1,
+    "knownFrom": "2026-06-24T09:00:00Z",
+    "primaryFilingId": "FIL_KNS_AR26",
+    "observations": [
+      {
+        "filingId": "FIL_KNS_AR26",
+        "amount": 184200,
+        "unit": "MILLIONS",
+        "currency": "JPY",
+        "label": "営業収益",
+        "excerpt": "営業収益 184,200",
+        "page": 38,
+        "section": "連結損益計算書",
+        "method": "PDF_TABLE"
+      },
+      {
+        "filingId": "FIL_KNS_PRELIM26",
+        "amount": 184200,
+        "unit": "MILLIONS",
+        "currency": "JPY",
+        "label": "営業収益",
+        "excerpt": "営業収益 184,200",
+        "page": 5,
+        "section": "通期決算短信（連結）",
+        "method": "PDF_TABLE"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_KNS_FY2026:OPERATING_PROFIT",
+    "item": "OPERATING_PROFIT",
+    "version": 1,
+    "knownFrom": "2026-06-24T09:00:00Z",
+    "primaryFilingId": "FIL_KNS_AR26",
+    "observations": [
+      {
+        "filingId": "FIL_KNS_AR26",
+        "amount": 21800,
+        "unit": "MILLIONS",
+        "currency": "JPY",
+        "label": "営業利益",
+        "excerpt": "営業利益 21,800",
+        "page": 38,
+        "section": "連結損益計算書",
+        "method": "PDF_TABLE"
+      },
+      {
+        "filingId": "FIL_KNS_PRELIM26",
+        "amount": 21600,
+        "unit": "MILLIONS",
+        "currency": "JPY",
+        "label": "営業利益",
+        "excerpt": "営業利益 21,600",
+        "page": 5,
+        "section": "通期決算短信（連結）",
+        "method": "PDF_TABLE"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_KNS_FY2026:DEPRECIATION",
+    "item": "DEPRECIATION",
+    "version": 1,
+    "knownFrom": "2026-06-24T09:00:00Z",
+    "primaryFilingId": "FIL_KNS_AR26",
+    "observations": [
+      {
+        "filingId": "FIL_KNS_AR26",
+        "amount": 3200,
+        "unit": "MILLIONS",
+        "currency": "JPY",
+        "label": "減価償却費",
+        "excerpt": "減価償却費 3,200",
+        "page": 86,
+        "section": "注記：減価償却費",
+        "method": "PDF_TABLE"
+      },
+      {
+        "filingId": "FIL_KNS_PRELIM26",
+        "amount": 3200,
+        "unit": "MILLIONS",
+        "currency": "JPY",
+        "label": "減価償却費",
+        "excerpt": "減価償却費 3,200",
+        "page": 17,
+        "section": "注記：減価償却費",
+        "method": "PDF_TABLE"
+      }
+    ]
+  },
+  {
+    "logicalId": "EVT_KNS_FY2026:AMORTISATION",
+    "item": "AMORTISATION",
+    "version": 1,
+    "knownFrom": "2026-06-24T09:00:00Z",
+    "primaryFilingId": "FIL_KNS_AR26",
+    "observations": [
+      {
+        "filingId": "FIL_KNS_AR26",
+        "amount": 1400,
+        "unit": "MILLIONS",
+        "currency": "JPY",
+        "label": "無形資産償却費",
+        "excerpt": "無形資産償却費 1,400",
+        "page": 86,
+        "section": "注記：無形資産",
+        "method": "PDF_TABLE"
+      },
+      {
+        "filingId": "FIL_KNS_PRELIM26",
+        "amount": 1400,
+        "unit": "MILLIONS",
+        "currency": "JPY",
+        "label": "無形資産償却費",
+        "excerpt": "無形資産償却費 1,400",
+        "page": 17,
+        "section": "注記：無形資産",
+        "method": "PDF_TABLE"
+      }
+    ]
+  }
+]

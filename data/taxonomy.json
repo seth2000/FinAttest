@@ -1,0 +1,65 @@
+[
+  {
+    "id": "REVENUE",
+    "label": "Revenue",
+    "statement": "INCOME_STATEMENT",
+    "nature": "FLOW",
+    "signConvention": "POSITIVE_MAGNITUDE",
+    "definition": "Revenue from contracts with customers, before other income. Expense and contra-revenue amounts are stored as positive magnitudes so formulas state the accounting direction explicitly.",
+    "order": 1
+  },
+  {
+    "id": "COST_OF_SALES",
+    "label": "Cost of sales",
+    "statement": "INCOME_STATEMENT",
+    "nature": "FLOW",
+    "signConvention": "POSITIVE_MAGNITUDE",
+    "definition": "Costs directly attributable to revenue. Available when the issuer presents expenses by function; not inferred for a by-nature presenter.",
+    "order": 2
+  },
+  {
+    "id": "GROSS_PROFIT",
+    "label": "Gross profit",
+    "statement": "INCOME_STATEMENT",
+    "nature": "FLOW",
+    "signConvention": "POSITIVE_MAGNITUDE",
+    "definition": "Reported gross profit when the issuer presents expenses by function. Not synthesised for a by-nature presenter.",
+    "order": 3
+  },
+  {
+    "id": "OPERATING_PROFIT",
+    "label": "Operating profit",
+    "statement": "INCOME_STATEMENT",
+    "nature": "FLOW",
+    "signConvention": "POSITIVE_MAGNITUDE",
+    "definition": "The operating profit subtotal reported by the issuer under the reporting event's accounting and presentation framework.",
+    "order": 4
+  },
+  {
+    "id": "DEPRECIATION",
+    "label": "Depreciation",
+    "statement": "INCOME_STATEMENT",
+    "nature": "FLOW",
+    "signConvention": "POSITIVE_MAGNITUDE",
+    "definition": "Depreciation expense for the period, whether presented on the face of the income statement or disclosed in the notes.",
+    "order": 5
+  },
+  {
+    "id": "AMORTISATION",
+    "label": "Amortisation",
+    "statement": "INCOME_STATEMENT",
+    "nature": "FLOW",
+    "signConvention": "POSITIVE_MAGNITUDE",
+    "definition": "Amortisation of intangible assets for the period, whether presented on the face of the income statement or disclosed in the notes.",
+    "order": 6
+  },
+  {
+    "id": "IMPAIRMENT",
+    "label": "Impairment",
+    "statement": "INCOME_STATEMENT",
+    "nature": "FLOW",
+    "signConvention": "POSITIVE_MAGNITUDE",
+    "definition": "Impairment losses recognised in operating profit for the period. Kept separate so a formula can choose whether or not to add it back.",
+    "order": 7
+  }
+]

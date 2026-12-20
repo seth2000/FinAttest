@@ -1,0 +1,87 @@
+[
+  {
+    "id": "GRP_MRDN",
+    "name": "Meridian Critical Minerals",
+    "shortName": "Meridian",
+    "hq": "Perth, Australia",
+    "summary": "Diversified miner with four listing lines and the same FY2026 results filed twice.",
+    "listings": [
+      {
+        "exchangeCode": "ASX",
+        "exchange": "Australian Securities Exchange",
+        "ticker": "MRD",
+        "tradingCurrency": "AUD",
+        "primary": true
+      },
+      {
+        "exchangeCode": "LSE",
+        "exchange": "London Stock Exchange",
+        "ticker": "MRD",
+        "tradingCurrency": "GBP",
+        "primary": false
+      },
+      {
+        "exchangeCode": "JSE",
+        "exchange": "Johannesburg Stock Exchange",
+        "ticker": "MRD",
+        "tradingCurrency": "ZAR",
+        "primary": false
+      },
+      {
+        "exchangeCode": "NYSE",
+        "exchange": "New York Stock Exchange",
+        "ticker": "MRD",
+        "tradingCurrency": "USD",
+        "primary": false
+      }
+    ]
+  },
+  {
+    "id": "GRP_CFF",
+    "name": "Cedar & Finch Foods, Inc.",
+    "shortName": "Cedar & Finch",
+    "hq": "Chicago, United States",
+    "summary": "US-listed food manufacturer reporting under US GAAP with a material revision to FY2025.",
+    "listings": [
+      {
+        "exchangeCode": "NASDAQ",
+        "exchange": "Nasdaq Global Select Market",
+        "ticker": "CFFD",
+        "tradingCurrency": "USD",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "GRP_KNS",
+    "name": "Kanso Marketplace K.K.",
+    "shortName": "Kanso",
+    "hq": "Tokyo, Japan",
+    "summary": "Asset-light marketplace reporting net revenue under J-GAAP. Its preliminary and annual figures disagree.",
+    "listings": [
+      {
+        "exchangeCode": "TSE",
+        "exchange": "Tokyo Stock Exchange",
+        "ticker": "KNS",
+        "tradingCurrency": "JPY",
+        "primary": true
+      }
+    ]
+  },
+  {
+    "id": "GRP_AURE",
+    "name": "Aurelia Bank plc",
+    "shortName": "Aurelia",
+    "hq": "London, United Kingdom",
+    "summary": "UK bank included to test a deliberate non-answer: corporate EBITDA is not meaningful here.",
+    "listings": [
+      {
+        "exchangeCode": "LSE",
+        "exchange": "London Stock Exchange",
+        "ticker": "AURE",
+        "tradingCurrency": "GBP",
+        "primary": true
+      }
+    ]
+  }
+]

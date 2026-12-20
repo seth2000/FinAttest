@@ -1,0 +1,78 @@
+[
+  {
+    "id": "EVT_MRDN_FY2026",
+    "companyId": "GRP_MRDN",
+    "period": {
+      "label": "FY2026",
+      "start": "2025-07-01",
+      "end": "2026-06-30",
+      "kind": "FY"
+    },
+    "scope": "CONSOLIDATED",
+    "template": "MINING",
+    "accountingBasis": "IFRS",
+    "presentationStandard": "IAS1",
+    "presentationCurrency": "USD",
+    "expenseView": "BY_NATURE",
+    "revenueBasis": "GROSS_PRINCIPAL",
+    "leaseModel": "IFRS16",
+    "contextNote": "USD presentation currency; operating expenses presented by nature; IFRS 16 leases."
+  },
+  {
+    "id": "EVT_CFF_FY2025",
+    "companyId": "GRP_CFF",
+    "period": {
+      "label": "FY2025",
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "FY"
+    },
+    "scope": "CONSOLIDATED",
+    "template": "CORPORATE",
+    "accountingBasis": "USGAAP",
+    "presentationStandard": "US_GAAP",
+    "presentationCurrency": "USD",
+    "expenseView": "BY_FUNCTION",
+    "revenueBasis": "GROSS_PRINCIPAL",
+    "leaseModel": "ASC842",
+    "contextNote": "USD presentation currency; expenses presented by function; ASC 842 operating leases."
+  },
+  {
+    "id": "EVT_KNS_FY2026",
+    "companyId": "GRP_KNS",
+    "period": {
+      "label": "FY2026",
+      "start": "2025-04-01",
+      "end": "2026-03-31",
+      "kind": "FY"
+    },
+    "scope": "CONSOLIDATED",
+    "template": "CORPORATE",
+    "accountingBasis": "JGAAP",
+    "presentationStandard": "J_GAAP",
+    "presentationCurrency": "JPY",
+    "expenseView": "BY_NATURE",
+    "revenueBasis": "NET_AGENT",
+    "leaseModel": "OTHER",
+    "contextNote": "JPY presentation currency; revenue is presented net of partner payouts; fiscal year ends in March."
+  },
+  {
+    "id": "EVT_AURE_FY2025",
+    "companyId": "GRP_AURE",
+    "period": {
+      "label": "FY2025",
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "kind": "FY"
+    },
+    "scope": "CONSOLIDATED",
+    "template": "BANK",
+    "accountingBasis": "IFRS",
+    "presentationStandard": "IAS1",
+    "presentationCurrency": "GBP",
+    "expenseView": "BY_NATURE",
+    "revenueBasis": "GROSS_PRINCIPAL",
+    "leaseModel": "IFRS16",
+    "contextNote": "Bank template. Corporate EBITDA, EBITDA margin and gross margin are not applicable in this release."
+  }
+]
