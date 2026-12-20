@@ -1,20 +1,10 @@
 import { ArrowLeftRight, ChevronDown, Info } from 'lucide-react';
 import { formatMetricValue } from '../core/format';
 import { comparePair } from '../core/engine';
-import type { CompiledView, Dataset, PairVerdict } from '../core/types';
-import { SectionHeading, reasonShort, statusWord } from './shared';
-
-const VERDICT_LABEL: Record<PairVerdict, string> = {
-  ALIGNED: 'Aligned',
-  CAUTION: 'Use with caution',
-  BLOCKED: 'Not comparable yet',
-};
-
-const VERDICT_HEADLINE: Record<PairVerdict, string> = {
-  ALIGNED: 'The tracked context lines up.',
-  CAUTION: 'The numbers are usable. Their meaning is not identical.',
-  BLOCKED: 'Do not rank these numbers.',
-};
+import type { CompiledView, Dataset } from '../core/types';
+import { useI18n } from '../i18n/I18nContext';
+import type { MessageKey } from '../i18n/messages';
+import { RichTitle, SectionHeading, reasonShort, statusWord } from './shared';
 
 export function ComparabilitySection({
   data,
@@ -35,6 +25,7 @@ export function ComparabilitySection({
   onRightChange: (id: string) => void;
   onSwap: () => void;
 }) {
+  const { locale, t } = useI18n();
   const pair = comparePair(data, view, leftId, rightId, metricId);
   const leftView = view.companies.find((item) => item.company.id === leftId)!;
   const rightView = view.companies.find((item) => item.company.id === rightId)!;
@@ -43,29 +34,35 @@ export function ComparabilitySection({
     blockers: pair.flags.filter((flag) => flag.severity === 'BLOCKER').length,
     cautions: pair.flags.filter((flag) => flag.severity === 'CAUTION').length,
   };
+  const verdictLabel = t(`lens.verdict.${pair.verdict}` as MessageKey);
+  const verdictHeadline = t(`lens.headline.${pair.verdict}` as MessageKey);
+  const blockerCount = t(
+    severityCounts.blockers === 1 ? 'lens.blockerOne' : 'lens.blockerMany',
+    { count: severityCounts.blockers },
+  );
+  const cautionCount = t(
+    severityCounts.cautions === 1 ? 'lens.cautionOne' : 'lens.cautionMany',
+    { count: severityCounts.cautions },
+  );
 
   return (
     <section className="section comparability-section" id="comparability">
       <div className="container">
         <SectionHeading
           index="02"
-          kicker="The comparability lens"
-          title={
-            <>
-              Accurate numbers can still be <em>the wrong comparison.</em>
-            </>
-          }
-          intro="Put two issuers side by side and the prototype reports what sits between them: basis, leases, expense layout, period, revenue definition and evidence strength."
+          kicker={t('section.lens.kicker')}
+          title={<RichTitle text={t('section.lens.title')} />}
+          intro={t('section.lens.intro')}
         />
 
         <div className="lens-board">
           <div className="lens-topbar">
             <div className="pair-selectors">
               <label className="pair-select">
-                <span className="pair-select-label">Issuer A</span>
+                <span className="pair-select-label">{t('lens.issuerA')}</span>
                 <span className="select-shell">
                   <select
-                    aria-label="Issuer A"
+                    aria-label={t('lens.issuerA')}
                     value={leftId}
                     onChange={(event) => onLeftChange(event.target.value)}
                   >
@@ -82,15 +79,15 @@ export function ComparabilitySection({
                 type="button"
                 className="swap-button"
                 onClick={onSwap}
-                aria-label="Swap the two issuers"
+                aria-label={t('lens.swapAria')}
               >
                 <ArrowLeftRight size={17} aria-hidden="true" />
               </button>
               <label className="pair-select">
-                <span className="pair-select-label">Issuer B</span>
+                <span className="pair-select-label">{t('lens.issuerB')}</span>
                 <span className="select-shell">
                   <select
-                    aria-label="Issuer B"
+                    aria-label={t('lens.issuerB')}
                     value={rightId}
                     onChange={(event) => onRightChange(event.target.value)}
                   >
@@ -105,7 +102,7 @@ export function ComparabilitySection({
               </label>
             </div>
             <div className="lens-topic">
-              <span>Question asked of both</span>
+              <span>{t('lens.question')}</span>
               <strong>{metricName}</strong>
               <small>v{leftView.derived[metricId].version}</small>
             </div>
@@ -114,10 +111,10 @@ export function ComparabilitySection({
           <div className="lens-body">
             <div className={`lens-verdict tone-${pair.verdict.toLowerCase()}`}>
               <div className="verdict-topline">
-                <span className="verdict-chip">{VERDICT_LABEL[pair.verdict]}</span>
-                <span className="verdict-rule">Comparability report</span>
+                <span className="verdict-chip">{verdictLabel}</span>
+                <span className="verdict-rule">{t('lens.report')}</span>
               </div>
-              <h3>{VERDICT_HEADLINE[pair.verdict]}</h3>
+              <h3>{verdictHeadline}</h3>
               <p className="verdict-summary">{pair.summary}</p>
 
               <div className="lens-values">
@@ -134,17 +131,19 @@ export function ComparabilitySection({
                             {formatMetricValue(result.value!, result.unit, result.currency)}
                           </strong>
                           <span className="lens-value-foot">
-                            {result.unit === 'currency' ? `${result.currency} · native` : 'Percent'} ·
-                            Evidence {result.grade}
+                            {result.unit === 'currency'
+                              ? t('lens.native', { currency: result.currency ?? '' })
+                              : t('lens.percent')}{' '}
+                            · {t('lens.evidence', { grade: result.grade ?? '' })}
                           </span>
                         </>
                       ) : (
                         <>
                           <strong className="lens-value-number is-status">
-                            {statusWord(result)}
+                            {statusWord(result, locale)}
                           </strong>
                           <span className="lens-value-foot">
-                            {reasonShort(result)}
+                            {reasonShort(result, locale)}
                           </span>
                         </>
                       )}
@@ -156,15 +155,11 @@ export function ComparabilitySection({
 
             <div className="lens-flags">
               <div className="lens-flags-head">
-                <h3>What sits between them</h3>
+                <h3>{t('lens.whatBetween')}</h3>
                 <span className="lens-flag-count">
                   {pair.flags.length === 0
-                    ? 'No tracked differences'
-                    : `${severityCounts.blockers} blocker${
-                        severityCounts.blockers === 1 ? '' : 's'
-                      } · ${severityCounts.cautions} caution${
-                        severityCounts.cautions === 1 ? '' : 's'
-                      }`}
+                    ? t('lens.noTrackedDifferences')
+                    : `${blockerCount}${t('lens.countSeparator')}${cautionCount}`}
                 </span>
               </div>
 
@@ -178,7 +173,11 @@ export function ComparabilitySection({
                     >
                       <div className="flag-row-top">
                         <span className="flag-severity">
-                          {flag.severity === 'BLOCKER' ? 'Blocks comparison' : 'Caution'}
+                          {t(
+                            flag.severity === 'BLOCKER'
+                              ? 'lens.blocksComparison'
+                              : 'lens.cautionLabel',
+                          )}
                         </span>
                         <code>{flag.code}</code>
                       </div>
@@ -193,21 +192,15 @@ export function ComparabilitySection({
                     ✓
                   </span>
                   <div>
-                    <strong>No tracked flags for this pair.</strong>
-                    <p>
-                      Same template family, accounting basis, period, presentation and evidence
-                      posture on the dimensions this data pack records.
-                    </p>
+                    <strong>{t('lens.noFlagsTitle')}</strong>
+                    <p>{t('lens.noFlagsDesc')}</p>
                   </div>
                 </div>
               )}
 
               <p className="lens-note">
                 <Info size={15} aria-hidden="true" />
-                <span>
-                  Flags describe reported context. They do not adjust either value. This report is
-                  not investment advice.
-                </span>
+                <span>{t('lens.note')}</span>
               </p>
             </div>
           </div>

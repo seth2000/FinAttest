@@ -3,29 +3,38 @@ import { CircleAlert, Plus } from 'lucide-react';
 import { evaluateDraftFormula } from '../core/engine';
 import { formatMetricValue } from '../core/format';
 import type { CompiledView, Dataset, FormulaUnit } from '../core/types';
-import { EvidenceBadge, SectionHeading, reasonShort, statusWord } from './shared';
+import { localizeEvent, localizeTaxonomyItem } from '../i18n/data';
+import { useI18n } from '../i18n/I18nContext';
+import { localizeFormulaError, type MessageKey } from '../i18n/messages';
+import {
+  EvidenceBadge,
+  RichTitle,
+  SectionHeading,
+  reasonShort,
+  statusWord,
+} from './shared';
 
 const PRESETS: {
   id: string;
-  label: string;
+  labelKey: MessageKey;
   expression: string;
   unit: FormulaUnit;
 }[] = [
   {
     id: 'standard',
-    label: 'Standard EBITDA',
+    labelKey: 'lab.presetStandard',
     expression: 'OPERATING_PROFIT + DEPRECIATION + AMORTISATION',
     unit: 'currency',
   },
   {
     id: 'add-back',
-    label: 'Add back impairment',
+    labelKey: 'lab.presetAddBack',
     expression: 'OPERATING_PROFIT + DEPRECIATION + AMORTISATION + IMPAIRMENT',
     unit: 'currency',
   },
   {
     id: 'margin',
-    label: 'Draft margin',
+    labelKey: 'lab.presetMargin',
     expression: '(OPERATING_PROFIT + DEPRECIATION + AMORTISATION) / REVENUE * 100',
     unit: 'percent',
   },
@@ -42,6 +51,7 @@ const TOKEN_ORDER = [
 ];
 
 export function FormulaLab({ data, view }: { data: Dataset; view: CompiledView }) {
+  const { locale, t } = useI18n();
   const [expression, setExpression] = useState(PRESETS[0].expression);
   const [unit, setUnit] = useState<FormulaUnit>('currency');
   const evaluation = useMemo(
@@ -51,7 +61,9 @@ export function FormulaLab({ data, view }: { data: Dataset; view: CompiledView }
   const activePreset = PRESETS.find(
     (preset) => preset.expression === expression && preset.unit === unit,
   );
-  const tokenLabels = new Map(data.taxonomy.map((item) => [item.id, item.label]));
+  const tokenLabels = new Map(
+    data.taxonomy.map((item) => [item.id, localizeTaxonomyItem(item, locale).label]),
+  );
 
   const addToken = (identifier: string) => {
     const base = expression.trimEnd();
@@ -64,23 +76,19 @@ export function FormulaLab({ data, view }: { data: Dataset; view: CompiledView }
       <div className="container">
         <SectionHeading
           index="04"
-          kicker="The formula sandbox"
-          title={
-            <>
-              Metrics are data. <em>Change the definition, not the facts.</em>
-            </>
-          }
-          intro="Edit a formula and it runs over the same reported facts with the same evidence gates. Nothing is published or saved. A draft can reveal a definition, but it cannot turn a conflict into a number."
+          kicker={t('section.lab.kicker')}
+          title={<RichTitle text={t('section.lab.title')} />}
+          intro={t('section.lab.intro')}
         />
 
         <div className="lab-shell">
           <div className="lab-editor">
             <div className="lab-editor-top">
-              <span className="lab-label">Draft formula</span>
-              <span className="lab-local">Local only · unsaved</span>
+              <span className="lab-label">{t('lab.draft')}</span>
+              <span className="lab-local">{t('lab.localOnly')}</span>
             </div>
             <label className="code-label" htmlFor="draft-formula">
-              Expression
+              {t('lab.expression')}
             </label>
             <div className={`code-field ${evaluation.error ? 'has-error' : ''}`}>
               <span className="code-prompt" aria-hidden="true">
@@ -100,17 +108,16 @@ export function FormulaLab({ data, view }: { data: Dataset; view: CompiledView }
             {evaluation.error ? (
               <p className="formula-error" id="draft-formula-help" role="alert">
                 <CircleAlert size={15} aria-hidden="true" />
-                {evaluation.error}
+                {localizeFormulaError(evaluation.error, locale)}
               </p>
             ) : (
               <p className="formula-help" id="draft-formula-help">
-                Supports item and metric IDs, numbers, + − × ÷ and parentheses. No functions or
-                scripts.
+                {t('lab.help')}
               </p>
             )}
 
             <div className="lab-controls">
-              <div className="preset-chips" role="group" aria-label="Example formulas">
+              <div className="preset-chips" role="group" aria-label={t('lab.presetAria')}>
                 {PRESETS.map((preset) => (
                   <button
                     key={preset.id}
@@ -122,19 +129,19 @@ export function FormulaLab({ data, view }: { data: Dataset; view: CompiledView }
                       setUnit(preset.unit);
                     }}
                   >
-                    {preset.label}
+                    {t(preset.labelKey)}
                   </button>
                 ))}
               </div>
-              <div className="unit-control" role="group" aria-label="Output unit">
-                <span>Output</span>
+              <div className="unit-control" role="group" aria-label={t('lab.outputUnitAria')}>
+                <span>{t('lab.output')}</span>
                 <button
                   type="button"
                   className={unit === 'currency' ? 'is-active' : ''}
                   aria-pressed={unit === 'currency'}
                   onClick={() => setUnit('currency')}
                 >
-                  Currency
+                  {t('lab.currency')}
                 </button>
                 <button
                   type="button"
@@ -142,13 +149,13 @@ export function FormulaLab({ data, view }: { data: Dataset; view: CompiledView }
                   aria-pressed={unit === 'percent'}
                   onClick={() => setUnit('percent')}
                 >
-                  Percent
+                  {t('lab.percent')}
                 </button>
               </div>
             </div>
 
             <div className="token-bank">
-              <span className="token-bank-label">Append an item</span>
+              <span className="token-bank-label">{t('lab.append')}</span>
               <div className="token-list">
                 {TOKEN_ORDER.map((identifier) => (
                   <button
@@ -156,7 +163,7 @@ export function FormulaLab({ data, view }: { data: Dataset; view: CompiledView }
                     type="button"
                     className="token-button"
                     onClick={() => addToken(identifier)}
-                    title={`Append + ${identifier}`}
+                    title={t('lab.appendTitle', { id: identifier })}
                   >
                     <Plus size={12} aria-hidden="true" />
                     {tokenLabels.get(identifier)}
@@ -169,28 +176,29 @@ export function FormulaLab({ data, view }: { data: Dataset; view: CompiledView }
           <div className="lab-results" aria-live="polite">
             <div className="lab-results-head">
               <div>
-                <span className="lab-label">Live result</span>
-                <h3>Across this snapshot</h3>
+                <span className="lab-label">{t('lab.live')}</span>
+                <h3>{t('lab.across')}</h3>
               </div>
-              <span className="lab-gate-stamp">Same evidence gates</span>
+              <span className="lab-gate-stamp">{t('lab.sameGates')}</span>
             </div>
 
             {evaluation.error ? (
               <div className="lab-empty">
                 <CircleAlert size={22} aria-hidden="true" />
-                <strong>The draft did not run.</strong>
-                <p>Fix the expression to see results. Existing saved metrics are unchanged.</p>
+                <strong>{t('lab.emptyTitle')}</strong>
+                <p>{t('lab.emptyDesc')}</p>
               </div>
             ) : (
               <div className="lab-result-list">
                 {evaluation.results.map(({ companyId, result }) => {
                   const companyView = view.companies.find((item) => item.company.id === companyId)!;
+                  const localizedEvent = localizeEvent(companyView.event, locale);
                   return (
                     <div className="lab-result-row" key={companyId}>
                       <div className="lab-result-company">
                         <strong>{companyView.company.shortName}</strong>
                         <small>
-                          {companyView.event.period.label} · {companyView.event.presentationCurrency}
+                          {localizedEvent.period.label} · {companyView.event.presentationCurrency}
                         </small>
                       </div>
                       {result.status === 'OK' ? (
@@ -202,8 +210,8 @@ export function FormulaLab({ data, view }: { data: Dataset; view: CompiledView }
                         </div>
                       ) : (
                         <div className="lab-result-blocked" title={result.message}>
-                          <strong>{statusWord(result)}</strong>
-                          <small>{reasonShort(result)}</small>
+                          <strong>{statusWord(result, locale)}</strong>
+                          <small>{reasonShort(result, locale)}</small>
                         </div>
                       )}
                     </div>
@@ -212,9 +220,7 @@ export function FormulaLab({ data, view }: { data: Dataset; view: CompiledView }
               </div>
             )}
             <p className="lab-foot">
-              {unit === 'currency'
-                ? 'Currency output is shown in each issuer’s reporting currency. No FX conversion.'
-                : 'Percent output is a ratio inside one issuer. It is not an industry-normalised measure.'}
+              {t(unit === 'currency' ? 'lab.footCurrency' : 'lab.footPercent')}
             </p>
           </div>
         </div>

@@ -63,8 +63,8 @@ export function formatMetricValue(
   return formatMoneyCompact(value, currency ?? 'USD');
 }
 
-export function formatDateShort(iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
+export function formatDateShort(iso: string, locale: Locale = 'en'): string {
+  return new Intl.DateTimeFormat(locale === 'zh-CN' ? 'zh-CN' : 'en-GB', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -72,8 +72,8 @@ export function formatDateShort(iso: string): string {
   }).format(new Date(iso));
 }
 
-export function formatMonthYear(iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
+export function formatMonthYear(iso: string, locale: Locale = 'en'): string {
+  return new Intl.DateTimeFormat(locale === 'zh-CN' ? 'zh-CN' : 'en-GB', {
     month: 'short',
     year: 'numeric',
     timeZone: 'UTC',
@@ -84,33 +84,10 @@ export function shortHash(hash: string): string {
   return hash.slice(0, 8);
 }
 
-export function humanizeEnum(value: string): string {
-  const labels: Record<string, string> = {
-    IFRS: 'IFRS',
-    USGAAP: 'US GAAP',
-    JGAAP: 'J-GAAP',
-    IAS1: 'IAS 1',
-    IFRS18: 'IFRS 18',
-    US_GAAP: 'US GAAP',
-    J_GAAP: 'J-GAAP',
-    BY_NATURE: 'By nature',
-    BY_FUNCTION: 'By function',
-    GROSS_PRINCIPAL: 'Gross · principal',
-    NET_AGENT: 'Net · agent',
-    IFRS16: 'IFRS 16',
-    ASC842: 'ASC 842',
-    OTHER: 'Other lease rules',
-    CORPORATE: 'Corporate',
-    MINING: 'Mining',
-    BANK: 'Bank',
-    STRUCTURED_XBRL: 'Structured XBRL',
-    DIGITAL_PDF: 'Digital PDF',
-    HTML: 'HTML',
-    ANNUAL_REPORT: 'Annual report',
-    FORM_20F: 'Form 20-F',
-    EXCHANGE_RELEASE: 'Exchange filing copy',
-    ANNUAL_REPORT_REVISION: 'Revised comparatives',
-    PRELIMINARY_RELEASE: 'Preliminary release',
-  };
-  return labels[value] ?? value.replaceAll('_', ' ').toLowerCase();
+export function humanizeEnum(value: string, locale: Locale = 'en'): string {
+  const key = `enum.${value}` as MessageKey;
+  const label = translate(locale, key);
+  return label === key ? value.replaceAll('_', ' ').toLowerCase() : label;
 }
+import { translate, type MessageKey } from '../i18n/messages';
+import type { Locale } from './types';

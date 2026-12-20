@@ -8,9 +8,12 @@ import { ComparabilitySection } from './components/ComparabilitySection';
 import { WorkingPaper } from './components/WorkingPaper';
 import { FormulaLab } from './components/FormulaLab';
 import { MethodSection } from './components/MethodSection';
+import { localizePresets } from './i18n/data';
+import { useI18n } from './i18n/I18nContext';
 
 export default function App() {
-  const presets = dataset.manifest.presets;
+  const { locale, t } = useI18n();
+  const presets = useMemo(() => localizePresets(dataset.manifest.presets, locale), [locale]);
   const [presetId, setPresetId] = useState(presets[0].id);
   const [metricId, setMetricId] = useState('EBITDA_STD');
   const [selectedCompanyId, setSelectedCompanyId] = useState('GRP_MRDN');
@@ -19,16 +22,20 @@ export default function App() {
 
   const integrityErrors = useMemo(() => validateDataset(dataset), []);
   const preset = presets.find((candidate) => candidate.id === presetId) ?? presets[0];
-  const view = useMemo(() => compileView(dataset, preset.at), [preset.at]);
+  const view = useMemo(() => compileView(dataset, preset.at, locale), [preset.at, locale]);
   const isCurrentSnapshot = preset.at === dataset.manifest.defaultAsOf;
 
   if (integrityErrors.length > 0) {
     return (
       <main className="integrity-failure">
         <div className="container">
-          <span className="eyebrow">FinAttest · data integrity failure</span>
-          <h1>The data pack did not compile.</h1>
-          <p>Fix these errors in the files under <code>data/</code>, then reload.</p>
+          <span className="eyebrow">{t('integrity.eyebrow')}</span>
+          <h1>{t('integrity.title')}</h1>
+          <p>
+            {t('integrity.desc').split('data/')[0]}
+            <code>data/</code>
+            {t('integrity.desc').split('data/')[1]}
+          </p>
           <ul>
             {integrityErrors.map((error) => (
               <li key={error}>{error}</li>

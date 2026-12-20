@@ -1,0 +1,142 @@
+{
+  "manifest": {
+    "eyebrow": "验证原型 · 数据包 01",
+    "title": "可比的数字，附带必要的保留。",
+    "description": "一个小型、文件驱动的验证：标准化的 EBITDA 能否追溯到证据，在输入冲突时被拦下，并在不隐藏差异的前提下进行比较？",
+    "notice": "合成样例仅用于方法验证，并非真实发行人数据，也不构成投资建议。"
+  },
+  "presets": {
+    "current": {
+      "label": "2026-12-20 · 当前",
+      "shortLabel": "当前快照",
+      "description": "包含数据包日期前已公开的全部内容，以及 Cedar & Finch 的修订。"
+    },
+    "pre-revision": {
+      "label": "2026-03-01 · 修订前",
+      "shortLabel": "修订前",
+      "description": "仅包含 2026 年 3 月 1 日前已公开的申报；2026 财年事件当时还不可知。"
+    }
+  },
+  "companies": {
+    "GRP_MRDN": {
+      "hq": "澳大利亚珀斯",
+      "summary": "多元化矿业公司，四条上市记录，同一份 2026 财年业绩提交了两次。"
+    },
+    "GRP_CFF": {
+      "hq": "美国芝加哥",
+      "summary": "美国上市的食品制造商，按美国通用会计准则报告，2025 财年发生重大修订。"
+    },
+    "GRP_KNS": {
+      "hq": "日本东京",
+      "summary": "轻资产交易平台，按日本会计准则以净额确认收入；业绩快报与年报数字不一致。"
+    },
+    "GRP_AURE": {
+      "hq": "英国伦敦",
+      "summary": "英国银行，用来验证刻意的“不回答”：企业式 EBITDA 在这里没有意义。"
+    }
+  },
+  "events": {
+    "EVT_MRDN_FY2026": {
+      "contextNote": "以美元列报；经营费用按性质列示；采用 IFRS 16 租赁会计处理。"
+    },
+    "EVT_CFF_FY2025": {
+      "contextNote": "以美元列报；费用按功能列示；采用 ASC 842 经营租赁会计处理。"
+    },
+    "EVT_KNS_FY2026": {
+      "contextNote": "以日元列报；收入按扣除合作方分成后的净额列示；财年截至三月。"
+    },
+    "EVT_AURE_FY2025": {
+      "contextNote": "银行模板。本版本中，企业式 EBITDA、EBITDA 利润率和毛利率均不适用。"
+    }
+  },
+  "taxonomy": {
+    "REVENUE": {
+      "label": "营业收入",
+      "definition": "来自客户合同的收入，不含其他收益。费用和收入抵减项以正数金额存储，以便公式明确表达会计方向。"
+    },
+    "COST_OF_SALES": {
+      "label": "营业成本",
+      "definition": "可直接归属于营业收入的成本。仅当发行人按功能列报费用时提供；不会为按性质列报的发行人推断该科目。"
+    },
+    "GROSS_PROFIT": {
+      "label": "毛利",
+      "definition": "发行人按功能列报费用时所报告的毛利。不会为按性质列报的发行人合成该科目。"
+    },
+    "OPERATING_PROFIT": {
+      "label": "营业利润",
+      "definition": "发行人在该报告事件适用的会计准则和列报框架下报告的营业利润小计。"
+    },
+    "DEPRECIATION": {
+      "label": "折旧",
+      "definition": "当期折旧费用，不论列示于利润表还是披露于附注。"
+    },
+    "AMORTISATION": {
+      "label": "摊销",
+      "definition": "当期无形资产摊销，不论列示于利润表还是披露于附注。"
+    },
+    "IMPAIRMENT": {
+      "label": "减值",
+      "definition": "当期计入营业利润的减值损失。单独保留，让公式能够明确选择是否加回。"
+    }
+  },
+  "filings": {
+    "FIL_MRDN_AR26": {
+      "title": "Meridian Critical Minerals — 2026 财年年报"
+    },
+    "FIL_MRDN_20F": {
+      "title": "Meridian Critical Minerals — 2026 财年 Form 20-F"
+    },
+    "FIL_MRDN_ASX_RELEASE": {
+      "title": "ASX 申报副本 — 2026 财年年报"
+    },
+    "FIL_CFF_10K_2025": {
+      "title": "Cedar & Finch Foods — 2025 财年 Form 10-K"
+    },
+    "FIL_CFF_REVISION_2026": {
+      "title": "Cedar & Finch Foods — 2025 财年修订比较数据"
+    },
+    "FIL_KNS_AR26": {
+      "title": "Kanso Marketplace K.K. — 2026 财年年报"
+    },
+    "FIL_KNS_PRELIM26": {
+      "title": "Kanso Marketplace K.K. — 2026 财年业绩快报"
+    },
+    "FIL_AURE_AR25": {
+      "title": "Aurelia Bank plc — 2025 财年年报"
+    }
+  },
+  "formulas": {
+    "EBITDA_STD": {
+      "name": "标准化 EBITDA",
+      "shortName": "EBITDA",
+      "description": "营业利润加折旧和摊销。不加回减值、股份支付或其他一次性项目。"
+    },
+    "EBITDA_MARGIN": {
+      "name": "EBITDA 利润率",
+      "shortName": "EBITDA 利润率",
+      "description": "标准化 EBITDA 占已报告营业收入的百分比。"
+    },
+    "GROSS_MARGIN": {
+      "name": "毛利率",
+      "shortName": "毛利率",
+      "description": "已报告毛利占营业收入的百分比。仅在费用按功能列报时适用。"
+    }
+  },
+  "rules": {
+    "CHK_GROSS_PROFIT": {
+      "name": "毛利恒等式",
+      "description": "营业收入减营业成本等于已报告毛利，允许 0.1% 的舍入容忍度。"
+    }
+  },
+  "facts": {
+    "EVT_CFF_FY2025:REVENUE": {
+      "changeNote": "按 ASC 606 更正客户返利计提；营业收入增加 1,600 万美元。"
+    },
+    "EVT_CFF_FY2025:GROSS_PROFIT": {
+      "changeNote": "客户返利更正后，毛利增加 1,600 万美元。"
+    },
+    "EVT_CFF_FY2025:OPERATING_PROFIT": {
+      "changeNote": "客户返利更正后，营业利润增加 1,600 万美元。"
+    }
+  }
+}

@@ -71,6 +71,10 @@ try {
   });
   const page = await context.newPage();
   const errors = [];
+  const requests = [];
+  page.on('request', (request) => {
+    requests.push(request.url());
+  });
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(`console: ${message.text()}`);
   });
@@ -126,12 +130,19 @@ try {
   assert.match(await page.locator('h1').innerText(), /Comparable numbers/);
   assert.equal(await page.locator('.issuer-card').count(), 4);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 1440);
+  assert.match(await page.locator('.ocr-boundary').innerText(), /Off by default/);
+  assert.match(await page.locator('.ocr-boundary').innerText(), /Disabled by config/);
+  assert.match(await page.locator('.ocr-boundary').innerText(), /Browser calls: 0/);
   step('the static bundle loads at desktop width without console errors or overflow');
   await auditAccessibility('default snapshot');
 
   if (capture) {
     await mkdir(path.join(root, 'docs/images'), { recursive: true });
     await page.screenshot({ path: path.join(root, 'docs/images/overview.png') });
+    await captureElement(
+      page.locator('.ocr-boundary'),
+      path.join(root, 'docs/images/ocr-panel.png'),
+    );
   }
 
   assert.match(await page.getByTestId('issuer-card-GRP_MRDN').innerText(), /\$972m/);
@@ -264,24 +275,87 @@ try {
     await captureElement(page.locator('.lab-shell'), path.join(root, 'docs/images/formula-lab.png'));
   }
 
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(baseUrl, { waitUntil: 'networkidle' });
+  // Switch to Chinese without reloading: current state stays in place.
+  await page.getByTestId('locale-zh-CN').click();
+  assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
+  assert.match(await page.title(), /证据先于比较/);
+  assert.match(await page.locator('h1').innerText(), /可比的数字/);
+  assert.match(await page.getByTestId('issuer-card-GRP_MRDN').innerText(), /已印证/);
+  assert.match(await page.getByTestId('issuer-card-GRP_CFF').innerText(), /单一来源/);
+  assert.match(await page.getByTestId('issuer-card-GRP_KNS').innerText(), /需复核/);
+  assert.match(await page.getByTestId('issuer-card-GRP_AURE').innerText(), /不适用/);
+  assert.equal(await page.locator('.formula-copy h3').innerText(), '标准化 EBITDA');
+  assert.equal(await page.locator('.evidence-file h3').innerText(), '营业利润');
+  const ocrPanel = await page.locator('.ocr-boundary').innerText();
+  assert.match(ocrPanel, /默认关闭/);
+  assert.match(ocrPanel, /配置为关闭/);
+  assert.match(ocrPanel, /浏览器端调用：0/);
+  const zhFlagLabels = await page.locator('.flag-row > strong').allInnerTexts();
+  assert.ok(zhFlagLabels.includes('至少一方数值不可用'));
+  assert.ok(zhFlagLabels.includes('行业模板不匹配'));
+  assert.equal(await page.getByTestId('locale-zh-CN').getAttribute('aria-pressed'), 'true');
+  step('the language switch translates live state, including facts, flags, and the OCR boundary');
+  await auditAccessibility('Chinese working paper state');
+
+  if (capture) {
+    await page.getByTestId('workpaper-tab-GRP_MRDN').click();
+    await page.waitForTimeout(150);
+    await captureElement(
+      page.locator('.workpaper'),
+      path.join(root, 'docs/images/working-paper-zh-CN.png'),
+    );
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(100);
+    await page.screenshot({ path: path.join(root, 'docs/images/overview-zh-CN.png') });
+    await page.locator('.ocr-boundary').scrollIntoViewIfNeeded();
+    await captureElement(page.locator('.ocr-boundary'), path.join(root, 'docs/images/ocr-panel-zh-CN.png'));
+  }
+
+  // The preference persists; a reload resets computed state to the default snapshot.
+  await page.reload({ waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
-  const mobileOverflow = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  assert.ok(
-    mobileOverflow.scrollWidth <= mobileOverflow.clientWidth + 1,
-    `mobile overflow: ${JSON.stringify(mobileOverflow)}`,
-  );
-  assert.ok(await page.getByLabel('Point-in-time snapshot').isVisible());
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
+  assert.match(await page.locator('h1').innerText(), /可比的数字/);
+  assert.match(await page.locator('.case-file-caption').innerText(), /可用的 EBITDA/);
+  await auditAccessibility('Chinese default snapshot');
+  step('the chosen language persists across a reload');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.evaluate(() => document.fonts.ready);
+  const noOverflow = async (label) => {
+    const widths = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    assert.ok(widths.scrollWidth <= widths.clientWidth + 1, `${label}: ${JSON.stringify(widths)}`);
+  };
+  await noOverflow('390px Chinese mobile');
+  assert.ok(await page.getByLabel('时点快照').isVisible());
   assert.equal(await page.locator('.metric-tab').count(), 3);
-  await auditAccessibility('390px mobile overview');
+  await auditAccessibility('390px Chinese mobile overview');
+  if (capture) {
+    await page.screenshot({ path: path.join(root, 'docs/images/mobile-zh-CN.png') });
+  }
+  await page.getByTestId('locale-en').click();
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+  assert.match(await page.locator('h1').innerText(), /Comparable numbers/);
+  await noOverflow('390px English mobile');
+  await auditAccessibility('390px English mobile overview');
   if (capture) {
     await page.screenshot({ path: path.join(root, 'docs/images/mobile.png') });
   }
-  step('the 390px mobile layout has no horizontal overflow and keeps primary controls');
+  step('both 390px language layouts avoid horizontal overflow and keep primary controls');
+
+  const nonLocalRequests = requests.filter((url) => !url.startsWith(baseUrl) && !url.startsWith('data:'));
+  assert.deepEqual(nonLocalRequests, [], `unexpected external requests: ${nonLocalRequests.join(', ')}`);
+  assert.equal(
+    requests.some((url) => /:4318\b|\/ocr(?:\?|$)/i.test(url)),
+    false,
+    'the browser must never call the OCR endpoint',
+  );
+  step('the browser made no OCR request and no external request');
 
   assert.deepEqual(errors, [], `browser errors:\n${errors.join('\n')}`);
   console.log('Smoke test: PASS');

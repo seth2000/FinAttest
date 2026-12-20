@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "provider": "http-json",
+  "endpoint": "http://127.0.0.1:4318/ocr",
+  "apiKeyEnv": "FINATTEST_OCR_API_KEY",
+  "timeoutMs": 5000,
+  "maxAttempts": 1,
+  "retryDelayMs": 100,
+  "language": "eng",
+  "minConfidence": 0.85
+}

@@ -6,8 +6,14 @@ import {
   formatMetricValue,
   humanizeEnum,
 } from '../core/format';
+import {
+  localizeChangeNote,
+  localizeEvent,
+  localizeFiling,
+} from '../i18n/data';
+import { useI18n } from '../i18n/I18nContext';
+import type { MessageKey } from '../i18n/messages';
 import type {
-  CheckResult,
   CheckStatus,
   CompanyView,
   CompiledView,
@@ -16,15 +22,13 @@ import type {
   ObservationComparison,
 } from '../core/types';
 import { FormulaLine } from './FormulaLine';
-import { EvidenceBadge, SectionHeading, reasonShort, statusWord } from './shared';
-
-const CHECK_LABEL: Record<CheckStatus, string> = {
-  PASSED: 'Passed',
-  FAILED: 'Failed',
-  NOT_RUN: 'Not run',
-  NOT_APPLICABLE: 'Not applicable',
-  BLOCKED: 'Blocked',
-};
+import {
+  EvidenceBadge,
+  RichTitle,
+  SectionHeading,
+  reasonShort,
+  statusWord,
+} from './shared';
 
 function CheckIcon({ status }: { status: CheckStatus }) {
   if (status === 'PASSED') return <Check size={16} aria-hidden="true" />;
@@ -34,27 +38,16 @@ function CheckIcon({ status }: { status: CheckStatus }) {
   return <Minus size={16} aria-hidden="true" />;
 }
 
-function checkStatusText(check: CheckResult): string {
-  if (check.status === 'NOT_RUN' && check.facts.length === 0) {
-    return 'Not run — required facts are not in this snapshot.';
-  }
-  return check.detail;
-}
-
-function methodLabel(method: string): string {
-  if (method === 'XBRL') return 'XBRL tag';
-  if (method === 'PDF_TABLE') return 'PDF table';
-  return 'Manual review';
-}
-
 function SourceCard({ comparison }: { comparison: ObservationComparison }) {
-  const { observation, filing, agrees, isPrimary, deltaFromPrimaryPct } = comparison;
+  const { locale, t } = useI18n();
+  const { observation, agrees, isPrimary, deltaFromPrimaryPct } = comparison;
+  const filing = localizeFiling(comparison.filing, locale);
   const tone = isPrimary ? 'primary' : agrees ? 'corroborating' : 'conflict';
   const label = isPrimary
-    ? 'Primary source'
+    ? t('paper.sourcePrimary')
     : agrees
-      ? 'Second filing · agrees'
-      : 'Second filing · disagrees';
+      ? t('paper.sourceAgrees')
+      : t('paper.sourceDisagrees');
   const decimals = Number.isInteger(observation.amount) ? 0 : 1;
   const reported = observation.amount.toLocaleString('en-US', {
     minimumFractionDigits: decimals,
@@ -65,34 +58,39 @@ function SourceCard({ comparison }: { comparison: ObservationComparison }) {
     <div className={`source-card source-${tone}`}>
       <div className="source-card-top">
         <span className="source-role">{label}</span>
-        <span className="synthetic-excerpt">Synthetic excerpt</span>
+        <span className="synthetic-excerpt">{t('paper.syntheticExcerpt')}</span>
       </div>
       <h4>{filing.title}</h4>
       <p className="source-meta">
-        {humanizeEnum(filing.kind)} · {humanizeEnum(filing.sourceTier)} · published{' '}
-        {formatDateShort(filing.publishedAt)}
+        {t('paper.sourceMeta', {
+          kind: humanizeEnum(filing.kind, locale),
+          tier: humanizeEnum(filing.sourceTier, locale),
+          date: formatDateShort(filing.publishedAt, locale),
+        })}
       </p>
       <div className="source-location">
         <span>
-          p. {observation.page} · {observation.section}
+          {t('paper.page', { page: observation.page })} · {observation.section}
         </span>
-        <span>{methodLabel(observation.method)}</span>
+        <span>{humanizeEnum(observation.method, locale)}</span>
       </div>
       <div className="source-reported">
         <span>{observation.label}</span>
         <strong>
-          {reported} <small>{observation.currency} million</small>
+          {reported} <small>{t('paper.million', { currency: observation.currency })}</small>
         </strong>
       </div>
       <blockquote>“{observation.excerpt}”</blockquote>
       <div className="source-card-foot">
         <code>{filing.id}</code>
         {isPrimary ? (
-          <span>Selected by the fact version</span>
+          <span>{t('paper.selectedByVersion')}</span>
         ) : (
           <span className={agrees ? 'delta-ok' : 'delta-bad'}>
-            Δ {deltaFromPrimaryPct?.toFixed(2) ?? '0.00'}% vs primary ·{' '}
-            {agrees ? 'within tolerance' : 'outside tolerance'}
+            {t('paper.delta', {
+              pct: deltaFromPrimaryPct?.toFixed(2) ?? '0.00',
+              status: t(agrees ? 'paper.withinTolerance' : 'paper.outsideTolerance'),
+            })}
           </span>
         )}
       </div>
@@ -101,25 +99,24 @@ function SourceCard({ comparison }: { comparison: ObservationComparison }) {
 }
 
 function EvidenceFile({ fact }: { fact: FactResult }) {
+  const { locale, t } = useI18n();
   const { evidence } = fact;
   return (
     <div className="evidence-file">
       <div className="evidence-file-head">
         <div>
-          <span className="mini-kicker">Evidence file</span>
+          <span className="mini-kicker">{t('paper.evidenceFile')}</span>
           <h3>{fact.itemName}</h3>
         </div>
         <EvidenceBadge grade={evidence.grade} label={evidence.label} />
       </div>
       <p className="evidence-summary">
-        {evidence.summary} Tolerance: {evidence.tolerancePct.toFixed(2)}%.
+        {evidence.summary} {t('paper.tolerance', { pct: evidence.tolerancePct.toFixed(2) })}
       </p>
       {evidence.status === 'CONFLICT' && (
         <div className="conflict-callout" role="note">
           <CircleAlert size={16} aria-hidden="true" />
-          <span>
-            This fact is excluded from every derived metric until the difference is resolved.
-          </span>
+          <span>{t('paper.conflictExcluded')}</span>
         </div>
       )}
       <div className="source-stack">
@@ -131,7 +128,7 @@ function EvidenceFile({ fact }: { fact: FactResult }) {
         ))}
       </div>
       <div className="revision-block">
-        <span className="mini-kicker">Revision history</span>
+        <span className="mini-kicker">{t('paper.revisionHistory')}</span>
         {fact.history.length > 1 ? (
           <div className="revision-list">
             {fact.history.map((revision) => (
@@ -144,16 +141,21 @@ function EvidenceFile({ fact }: { fact: FactResult }) {
                 <span className="revision-version">v{revision.version}</span>
                 <div>
                   <strong>
-                    Known from {formatDateShort(revision.knownFrom)}
-                    {revision.version === fact.version ? ' · selected' : ''}
+                    {t('paper.knownFrom', {
+                      date: formatDateShort(revision.knownFrom, locale),
+                    })}
+                    {revision.version === fact.version ? ` · ${t('paper.selected')}` : ''}
                   </strong>
-                  <p>{revision.changeNote ?? 'Initial reported version.'}</p>
+                  <p>
+                    {localizeChangeNote(revision.logicalId, revision.changeNote, locale) ??
+                      t('paper.initialVersion')}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p className="no-revisions">No other revision was known at this snapshot date.</p>
+          <p className="no-revisions">{t('paper.noOtherRevision')}</p>
         )}
       </div>
     </div>
@@ -169,7 +171,9 @@ function CompanyWorkPaper({
   company: CompanyView;
   metricId: string;
 }) {
+  const { locale, t } = useI18n();
   const { event, company: issuer, filings, facts, checks } = company;
+  const localizedEvent = localizeEvent(event, locale);
   const metric = company.derived[metricId];
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
 
@@ -181,26 +185,32 @@ function CompanyWorkPaper({
       : preferredItem;
   const selectedFact = facts.find((fact) => fact.item === effectiveItem) ?? null;
   const leafItems = new Set(metric.leaves.map((leaf) => leaf.item));
+  const factsLabel = t(facts.length === 1 ? 'paper.factOne' : 'paper.factMany', {
+    count: facts.length,
+  });
 
   return (
-    <article className="workpaper" aria-label={`${issuer.name} working paper`}>
+    <article className="workpaper" aria-label={t('paper.workingPaperAria', { name: issuer.name })}>
       <header className="paper-head">
         <div className="paper-head-copy">
-          <span className="paper-kicker">Reporting event / {event.id}</span>
+          <span className="paper-kicker">{t('paper.reportingEvent', { id: event.id })}</span>
           <h3>{issuer.name}</h3>
-          <p>{event.contextNote}</p>
+          <p>{localizedEvent.contextNote}</p>
           <div className="event-tags">
-            <span>{humanizeEnum(event.template)} template</span>
-            <span>{humanizeEnum(event.accountingBasis)}</span>
-            <span>{humanizeEnum(event.expenseView)}</span>
-            <span>{humanizeEnum(event.revenueBasis)}</span>
+            <span>
+              {t('paper.templateTag', { template: humanizeEnum(event.template, locale) })}
+            </span>
+            <span>{humanizeEnum(event.accountingBasis, locale)}</span>
+            <span>{humanizeEnum(event.expenseView, locale)}</span>
+            <span>{humanizeEnum(event.revenueBasis, locale)}</span>
           </div>
         </div>
         <div className="paper-period">
-          <span>Reporting period</span>
-          <strong>{event.period.label}</strong>
+          <span>{t('paper.reportingPeriod')}</span>
+          <strong>{localizedEvent.period.label}</strong>
           <small>
-            {formatDateShort(event.period.start)} → {formatDateShort(event.period.end)}
+            {formatDateShort(event.period.start, locale)} →{' '}
+            {formatDateShort(event.period.end, locale)}
           </small>
         </div>
       </header>
@@ -209,7 +219,7 @@ function CompanyWorkPaper({
         <div className="formula-main">
           <div className="formula-copy">
             <div className="formula-kicker">
-              Derived metric
+              {t('paper.derivedMetric')}
               <span>{metric.metricId} · v{metric.version}</span>
             </div>
             <h3>{metric.name}</h3>
@@ -217,22 +227,24 @@ function CompanyWorkPaper({
           </div>
           <div className="formula-readout">
             <span className="readout-kicker">
-              {metric.status === 'OK' ? 'Calculated value' : 'Result'}
+              {metric.status === 'OK' ? t('paper.calculatedValue') : t('paper.result')}
             </span>
             {metric.status === 'OK' ? (
               <strong className="readout-value">
                 {formatMetricValue(metric.value!, metric.unit, metric.currency)}
               </strong>
             ) : (
-              <strong className="readout-status">{statusWord(metric)}</strong>
+              <strong className="readout-status">{statusWord(metric, locale)}</strong>
             )}
             <p>
               {metric.status === 'OK'
-                ? `${metric.message} Evidence grade ${metric.grade}.`
+                ? `${metric.message} ${t('paper.evidenceGradeSuffix', {
+                    grade: metric.grade ?? '',
+                  })}`
                 : metric.message}
             </p>
             {metric.status !== 'OK' && (
-              <span className="readout-reason">{reasonShort(metric)}</span>
+              <span className="readout-reason">{reasonShort(metric, locale)}</span>
             )}
           </div>
         </div>
@@ -240,7 +252,7 @@ function CompanyWorkPaper({
         {metric.status !== 'NOT_APPLICABLE' && (
           <div className="formula-equation-wrap">
             <span className="equation-label">
-              Formula <code>{metric.expression}</code>
+              {t('paper.formula')} <code>{metric.expression}</code>
             </span>
             <FormulaLine data={data} company={company} metric={metric} />
           </div>
@@ -251,20 +263,18 @@ function CompanyWorkPaper({
         <div className="paper-column inputs-column">
           <div className="paper-column-head">
             <div>
-              <span className="mini-kicker">Reported inputs</span>
-              <h3>What went into the calculation</h3>
+              <span className="mini-kicker">{t('paper.reportedInputs')}</span>
+              <h3>{t('paper.whatWentIn')}</h3>
             </div>
-            <span className="column-count">
-              {facts.length} fact{facts.length === 1 ? '' : 's'}
-            </span>
+            <span className="column-count">{factsLabel}</span>
           </div>
 
           {facts.length > 0 ? (
             <div className="fact-table">
               <div className="fact-row fact-header" aria-hidden="true">
-                <span>Standard item</span>
-                <span>Normalised</span>
-                <span>Evidence</span>
+                <span>{t('paper.tableItem')}</span>
+                <span>{t('paper.tableNormalised')}</span>
+                <span>{t('paper.tableEvidence')}</span>
                 <span />
               </div>
               {facts.map((fact) => (
@@ -283,14 +293,17 @@ function CompanyWorkPaper({
                       {leafItems.has(fact.item) && (
                         <span
                           className="fact-used-dot"
-                          title="Used in the selected metric"
-                          aria-label="Used in the selected metric"
+                          title={t('paper.usedInMetric')}
+                          aria-label={t('paper.usedInMetric')}
                         />
                       )}
                       {fact.itemName}
                     </strong>
                     <small>
-                      v{fact.version} · known {formatDateShort(fact.knownFrom)}
+                      {t('paper.knownAt', {
+                        version: fact.version,
+                        date: formatDateShort(fact.knownFrom, locale),
+                      })}
                     </small>
                   </span>
                   <span className="fact-amount">
@@ -306,17 +319,17 @@ function CompanyWorkPaper({
           ) : (
             <div className="empty-inputs">
               <FileText size={22} aria-hidden="true" />
-              <strong>No fact versions in this snapshot.</strong>
+              <strong>{t('paper.emptyInputsTitle')}</strong>
               <p>
                 {event.template === 'BANK'
-                  ? 'Corporate-template items are deliberately not mapped for this bank. The non-answer is the intended result.'
-                  : 'Nothing was public by this date. Later filings are hidden so they cannot leak backwards.'}
+                  ? t('paper.emptyInputsBank')
+                  : t('paper.emptyInputsNoFacts')}
               </p>
             </div>
           )}
 
           <div className="checks-block">
-            <div className="mini-kicker">Validation gates</div>
+            <div className="mini-kicker">{t('paper.validationGates')}</div>
             {checks.map((check) => (
               <div
                 className={`check-row check-${check.status.toLowerCase()}`}
@@ -329,16 +342,17 @@ function CompanyWorkPaper({
                 <div>
                   <div className="check-title">
                     <strong>{check.rule.name}</strong>
-                    <span>{CHECK_LABEL[check.status]}</span>
+                    <span>{t(`check.${check.status}` as MessageKey)}</span>
                   </div>
-                  <p>{checkStatusText(check)}</p>
+                  <p>
+                    {check.status === 'NOT_RUN' && check.facts.length === 0
+                      ? t('paper.checkNotRunSnapshot')
+                      : check.detail}
+                  </p>
                 </div>
               </div>
             ))}
-            <p className="checks-note">
-              Any failed or blocked check stops every derived metric for the event. Missing inputs
-              return a reason, not a zero.
-            </p>
+            <p className="checks-note">{t('paper.checksNote')}</p>
           </div>
         </div>
 
@@ -347,12 +361,10 @@ function CompanyWorkPaper({
             <EvidenceFile fact={selectedFact} />
           ) : (
             <div className="empty-evidence">
-              <span className="mini-kicker">Evidence file</span>
+              <span className="mini-kicker">{t('paper.evidenceFile')}</span>
               <FileText size={24} aria-hidden="true" />
-              <strong>There is nothing to trace at this date.</strong>
-              <p>
-                No reported fact is available for this issuer and metric in the selected snapshot.
-              </p>
+              <strong>{t('paper.emptyEvidenceTitle')}</strong>
+              <p>{t('paper.emptyEvidenceDesc')}</p>
             </div>
           )}
         </div>
@@ -360,55 +372,68 @@ function CompanyWorkPaper({
 
       <footer className="filing-rail">
         <div className="rail-block">
-          <span className="mini-kicker">Listings · one issuer</span>
+          <span className="mini-kicker">{t('paper.listingsOneIssuer')}</span>
           <div className="listing-detail-row">
             {company.listings.map((listing) => (
               <span
                 className={`listing-detail ${listing.primary ? 'is-primary' : ''}`}
                 key={`${listing.exchangeCode}:${listing.ticker}`}
-                title={`${listing.exchange} · trading currency ${listing.tradingCurrency}`}
+                title={t('paper.listingsTitle', {
+                  exchange: listing.exchange,
+                  currency: listing.tradingCurrency,
+                })}
               >
                 <strong>
                   {listing.exchangeCode}:{listing.ticker}
                 </strong>
                 <small>{listing.tradingCurrency}</small>
-                {listing.primary && <em>Primary</em>}
+                {listing.primary && <em>{t('paper.primary')}</em>}
               </span>
             ))}
           </div>
         </div>
         <div className="rail-block rail-filings">
-          <span className="mini-kicker">Filings known in this snapshot</span>
+          <span className="mini-kicker">{t('paper.filingsKnown')}</span>
           {filings.length > 0 ? (
             <div className="filing-chip-row">
-              {filings.map((filing) => (
-                <span
-                  key={filing.id}
-                  className={`filing-chip ${
-                    filing.corpus === 'DUPLICATE' ? 'is-duplicate' : ''
-                  }`}
-                  title={
-                    filing.corpus === 'DUPLICATE'
-                      ? `Byte-identical copy of ${filing.duplicateOf}; SHA-256 ${filing.contentHash}`
-                      : `${filing.title} · SHA-256 ${filing.contentHash}`
-                  }
-                >
-                  <FileText size={14} aria-hidden="true" />
-                  <span>
-                    <strong>{humanizeEnum(filing.kind)}</strong>
-                    <small>
-                      {filing.corpus === 'DUPLICATE'
-                        ? `Duplicate of ${filing.duplicateOf} · skipped`
-                        : `${formatDateShort(filing.publishedAt)} · ${humanizeEnum(
-                            filing.sourceTier,
-                          )}`}
-                    </small>
+              {filings.map((filing) => {
+                const localizedFiling = localizeFiling(filing, locale);
+                return (
+                  <span
+                    key={filing.id}
+                    className={`filing-chip ${
+                      filing.corpus === 'DUPLICATE' ? 'is-duplicate' : ''
+                    }`}
+                    title={
+                      filing.corpus === 'DUPLICATE'
+                        ? t('paper.duplicateTitle', {
+                            original: filing.duplicateOf ?? '',
+                            hash: filing.contentHash,
+                          })
+                        : t('paper.filingTitle', {
+                            title: localizedFiling.title,
+                            hash: filing.contentHash,
+                          })
+                    }
+                  >
+                    <FileText size={14} aria-hidden="true" />
+                    <span>
+                      <strong>{humanizeEnum(filing.kind, locale)}</strong>
+                      <small>
+                        {filing.corpus === 'DUPLICATE'
+                          ? t('paper.duplicateOf', { original: filing.duplicateOf ?? '' })
+                          : `${formatDateShort(filing.publishedAt, locale)} · ${humanizeEnum(
+                              filing.sourceTier,
+                              locale,
+                            )}`}
+                      </small>
+                    </span>
                   </span>
-                </span>
-              ))}
+                );
+              })}
             </div>
           ) : (
-            <p className="no-filings">No filing was public in this snapshot.</p>
+            <p className="no-filings">{t('paper.noFilings')}</p>
           )}
         </div>
       </footer>
@@ -429,6 +454,7 @@ export function WorkingPaper({
   companyId: string;
   onCompanyChange: (companyId: string) => void;
 }) {
+  const { locale, t } = useI18n();
   const company = view.companies.find((item) => item.company.id === companyId) ?? view.companies[0];
 
   return (
@@ -436,16 +462,12 @@ export function WorkingPaper({
       <div className="container">
         <SectionHeading
           index="03"
-          kicker="The working paper"
-          title={
-            <>
-              Show the arithmetic. <em>Then show the evidence.</em>
-            </>
-          }
-          intro="Every derived value resolves to reported facts, formula inputs, validation gates and filing excerpts. A single conflict cannot hide inside a clean-looking total."
+          kicker={t('section.paper.kicker')}
+          title={<RichTitle text={t('section.paper.title')} />}
+          intro={t('section.paper.intro')}
         />
 
-        <div className="workpaper-tabs" role="tablist" aria-label="Choose an issuer to inspect">
+        <div className="workpaper-tabs" role="tablist" aria-label={t('paper.chooseIssuerAria')}>
           {view.companies.map((item) => {
             const result = item.derived[metricId];
             return (
@@ -464,7 +486,7 @@ export function WorkingPaper({
                 <span className={`tab-status status-${result.status.toLowerCase()}`}>
                   {result.status === 'OK'
                     ? formatMetricValue(result.value!, result.unit, result.currency)
-                    : statusWord(result)}
+                    : statusWord(result, locale)}
                 </span>
               </button>
             );

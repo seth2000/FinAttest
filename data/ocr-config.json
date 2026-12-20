@@ -1,0 +1,11 @@
+{
+  "enabled": false,
+  "provider": "http-json",
+  "endpoint": "",
+  "apiKeyEnv": "FINATTEST_OCR_API_KEY",
+  "timeoutMs": 10000,
+  "maxAttempts": 1,
+  "retryDelayMs": 250,
+  "language": "eng",
+  "minConfidence": 0.85
+}

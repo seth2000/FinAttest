@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import { CheckTriangle } from './icons';
-import type { EvidenceGrade, MetricResult } from '../core/types';
+import { useI18n } from '../i18n/I18nContext';
+import { translate, type MessageKey } from '../i18n/messages';
+import type { EvidenceGrade, Locale, MetricResult } from '../core/types';
 
-const GRADE_LABELS: Record<EvidenceGrade, string> = {
-  A: 'Corroborated',
-  B: 'Single source',
-  C: 'Sources disagree',
+const GRADE_KEYS: Record<EvidenceGrade, MessageKey> = {
+  A: 'evidence.gradeA',
+  B: 'evidence.gradeB',
+  C: 'evidence.gradeC',
 };
 
 export function EvidenceBadge({
@@ -17,13 +19,14 @@ export function EvidenceBadge({
   label?: string;
   compact?: boolean;
 }) {
+  const { t } = useI18n();
   if (!grade) return null;
-  const caption = label ?? GRADE_LABELS[grade];
+  const caption = label ?? t(GRADE_KEYS[grade]);
   return (
     <span
       className={`evidence-badge grade-${grade.toLowerCase()} ${compact ? 'is-compact' : ''}`}
-      aria-label={`Evidence grade ${grade}: ${caption}`}
-      title={`Evidence grade ${grade}: ${caption}`}
+      aria-label={t('evidence.aria', { grade, label: caption })}
+      title={t('evidence.aria', { grade, label: caption })}
     >
       <span className="grade-letter">{grade}</span>
       {!compact && <span className="grade-label">{caption}</span>}
@@ -65,28 +68,26 @@ export function SectionHeading({
   );
 }
 
-export function statusWord(result: MetricResult): string {
-  if (result.status === 'NOT_APPLICABLE') return 'Not applicable';
-  if (result.status === 'BLOCKED') return 'Review required';
-  return 'Not available';
+export function RichTitle({ text }: { text: string }) {
+  const [lead, emphasis] = text.split('|');
+  return (
+    <>
+      {lead}
+      {emphasis !== undefined && <em>{emphasis}</em>}
+    </>
+  );
 }
 
-const REASON_LABELS: Record<string, string> = {
-  INPUT_CONFLICT: 'Sources disagree',
-  TEMPLATE_NOT_APPLICABLE: 'Outside this template',
-  EXPENSE_VIEW_NOT_APPLICABLE: 'Requires a by-function layout',
-  VALIDATION_FAILED: 'Failed a validation gate',
-  MISSING_INPUT: 'Inputs not reported',
-  CURRENCY_MISMATCH: 'Currency mismatch',
-  INCOMPATIBLE_UNITS: 'Units cannot be combined',
-  ZERO_DENOMINATOR: 'Division by zero',
-  FORMULA_ERROR: 'Formula error',
-  FORMULA_CYCLE: 'Formula cycle',
-  UNIT_MISMATCH: 'Output unit does not match the formula',
-  NO_REPORTED_INPUT: 'No reported input',
-};
+export function statusWord(result: MetricResult, locale: Locale): string {
+  if (result.status === 'NOT_APPLICABLE') return translate(locale, 'status.notApplicable');
+  if (result.status === 'BLOCKED') return translate(locale, 'status.blocked');
+  return translate(locale, 'status.missing');
+}
 
-export function reasonShort(result: MetricResult): string {
+export function reasonShort(result: MetricResult, locale: Locale): string {
   const reason = result.reasons[0];
-  return reason ? (REASON_LABELS[reason] ?? reason.replaceAll('_', ' ').toLowerCase()) : '';
+  if (!reason) return '';
+  const key = `reason.${reason}` as MessageKey;
+  const label = translate(locale, key);
+  return label === key ? reason.replaceAll('_', ' ').toLowerCase() : label;
 }

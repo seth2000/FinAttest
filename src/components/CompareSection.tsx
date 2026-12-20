@@ -7,43 +7,62 @@ import {
   formatPercent,
   humanizeEnum,
 } from '../core/format';
+import { translate } from '../i18n/messages';
+import { localizeCompany, localizeEvent, localizeFormula } from '../i18n/data';
+import { useI18n } from '../i18n/I18nContext';
 import type {
   CompanyView,
   CompiledView,
   Dataset,
+  Locale,
   MetricResult,
 } from '../core/types';
-import { EvidenceBadge, SectionHeading, reasonShort, statusWord } from './shared';
+import {
+  EvidenceBadge,
+  RichTitle,
+  SectionHeading,
+  reasonShort,
+  statusWord,
+} from './shared';
 
-function secondaryLine(company: CompanyView, result: MetricResult, metricId: string): string {
+function secondaryLine(
+  company: CompanyView,
+  result: MetricResult,
+  metricId: string,
+  locale: Locale,
+): string {
   if (result.status === 'MISSING' && company.facts.length === 0) {
-    return 'No facts were public at this snapshot date.';
+    return translate(locale, 'compare.noFactsPublic');
   }
   if (result.status !== 'OK') return result.message;
 
   if (metricId === 'EBITDA_STD') {
     const margin = company.derived.EBITDA_MARGIN;
     if (margin?.status === 'OK' && margin.value !== null) {
-      return `EBITDA margin ${formatPercent(margin.value)}`;
+      return translate(locale, 'compare.ebitdaMargin', {
+        value: formatPercent(margin.value),
+      });
     }
   }
   if (metricId === 'EBITDA_MARGIN') {
     const ebitda = company.derived.EBITDA_STD;
     if (ebitda?.status === 'OK' && ebitda.value !== null) {
-      return `From ${formatMoneyCompact(ebitda.value, ebitda.currency ?? 'USD')} EBITDA`;
+      return translate(locale, 'compare.fromEbitda', {
+        value: formatMoneyCompact(ebitda.value, ebitda.currency ?? 'USD'),
+      });
     }
   }
   if (metricId === 'GROSS_MARGIN') {
     const gross = result.leaves.find((leaf) => leaf.item === 'GROSS_PROFIT');
     const revenue = result.leaves.find((leaf) => leaf.item === 'REVENUE');
     if (gross && revenue) {
-      return `${formatMillions(gross.amount, gross.currency)} gross profit / ${formatMillions(
-        revenue.amount,
-        revenue.currency,
-      )} revenue`;
+      return translate(locale, 'compare.grossLine', {
+        gross: formatMillions(gross.amount, gross.currency),
+        revenue: formatMillions(revenue.amount, revenue.currency),
+      });
     }
   }
-  return 'Calculated from reported inputs.';
+  return translate(locale, 'compare.calculatedFromInputs');
 }
 
 function IssuerCard({
@@ -59,15 +78,18 @@ function IssuerCard({
   selected: boolean;
   onOpen: () => void;
 }) {
-  const { event, listings, company: issuer } = company;
+  const { locale, t } = useI18n();
+  const event = localizeEvent(company.event, locale);
+  const { listings } = company;
+  const issuer = localizeCompany(company.company, locale);
   const result = company.derived[metricId];
   const primaryFirst = [...listings].sort((a, b) => Number(b.primary) - Number(a.primary));
   const visibleListings = primaryFirst.slice(0, 2);
   const hiddenListings = listings.length - visibleListings.length;
   const contextTags = [
     ...new Set([
-      humanizeEnum(event.accountingBasis),
-      humanizeEnum(event.presentationStandard),
+      humanizeEnum(event.accountingBasis, locale),
+      humanizeEnum(event.presentationStandard, locale),
       event.presentationCurrency,
     ]),
   ];
@@ -94,11 +116,11 @@ function IssuerCard({
       <span className="issuer-heading">
         <span className="issuer-name">{issuer.name}</span>
         <span className="issuer-meta">
-          {issuer.hq} · {humanizeEnum(event.template)}
+          {issuer.hq} · {humanizeEnum(event.template, locale)}
         </span>
       </span>
 
-      <span className="issuer-tags" aria-label="Reporting context">
+      <span className="issuer-tags" aria-label={t('compare.contextAria')}>
         {contextTags.map((tag) => (
           <span key={tag}>{tag}</span>
         ))}
@@ -115,12 +137,12 @@ function IssuerCard({
                 <span className="issuer-currency">{result.currency}</span>
               )}
             </span>
-            <span className="issuer-subline">{secondaryLine(company, result, metricId)}</span>
+            <span className="issuer-subline">{secondaryLine(company, result, metricId, locale)}</span>
           </>
         ) : (
           <>
-            <span className="issuer-status-value">{statusWord(result)}</span>
-            <span className="issuer-subline">{secondaryLine(company, result, metricId)}</span>
+            <span className="issuer-status-value">{statusWord(result, locale)}</span>
+            <span className="issuer-subline">{secondaryLine(company, result, metricId, locale)}</span>
           </>
         )}
       </span>
@@ -131,16 +153,16 @@ function IssuerCard({
         ) : (
           <span className={`availability availability-${result.status.toLowerCase()}`}>
             <span className="availability-dot" />
-            {reasonShort(result)}
+            {reasonShort(result, locale)}
           </span>
         )}
         <span className="period-label">
-          {event.period.label} · {formatDateShort(event.period.end)}
+          {event.period.label} · {formatDateShort(event.period.end, locale)}
         </span>
       </span>
 
       <span className="card-open">
-        Open working paper
+        {t('compare.openPaper')}
         <ArrowUpRight size={16} aria-hidden="true" />
       </span>
     </button>
@@ -164,7 +186,10 @@ export function CompareSection({
   onOpenCompany: (companyId: string) => void;
   isCurrentSnapshot: boolean;
 }) {
-  const formulas = [...data.formulas].sort((a, b) => a.order - b.order);
+  const { locale, t } = useI18n();
+  const formulas = [...data.formulas]
+    .sort((a, b) => a.order - b.order)
+    .map((formula) => localizeFormula(formula, locale));
   const active = formulas.find((formula) => formula.id === metricId);
 
   return (
@@ -172,17 +197,13 @@ export function CompareSection({
       <div className="container">
         <SectionHeading
           index="01"
-          kicker="The decision view"
-          title={
-            <>
-              One metric. <em>Four different answers.</em>
-            </>
-          }
-          intro="Standardised EBITDA is the test case. A usable number, a non-answer and a blocked calculation are all valid outcomes — as long as the reason is visible."
+          kicker={t('section.decision.kicker')}
+          title={<RichTitle text={t('section.decision.title')} />}
+          intro={t('section.decision.intro')}
         />
 
         <div className="metric-toolbar">
-          <div className="metric-tabs" role="group" aria-label="Choose a metric">
+          <div className="metric-tabs" role="group" aria-label={t('compare.metricTabsAria')}>
             {formulas.map((formula) => (
               <button
                 key={formula.id}
@@ -198,10 +219,12 @@ export function CompareSection({
             ))}
           </div>
           <p className="toolbar-note">
-            {active?.unit === 'currency'
-              ? 'Native currencies only. No FX conversion is applied.'
-              : 'Ratios stay within one issuer and one reporting currency.'}{' '}
-            Select an issuer to inspect its calculation.
+            {t(
+              active?.unit === 'currency'
+                ? 'compare.toolbarCurrency'
+                : 'compare.toolbarPercent',
+            )}{' '}
+            {t('compare.toolbarSelect')}
           </p>
         </div>
 
@@ -209,11 +232,8 @@ export function CompareSection({
           <div className="time-travel-banner" role="status">
             <Clock3 size={17} aria-hidden="true" />
             <div>
-              <strong>Point-in-time view · {formatDateShort(view.asOf)}</strong>
-              <span>
-                Only filings and fact versions public by this date appear. Later revisions are
-                hidden, not backfilled.
-              </span>
+              <strong>{t('compare.timeTitle', { date: formatDateShort(view.asOf, locale) })}</strong>
+              <span>{t('compare.timeDesc')}</span>
             </div>
           </div>
         )}

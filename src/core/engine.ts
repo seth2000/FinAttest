@@ -4,6 +4,14 @@ import {
 } from './dataset';
 import { collectIdentifiers, FormulaError, parseFormula } from './formula';
 import type { FormulaNode } from './formula';
+import { humanizeEnum } from './format';
+import {
+  localizeEvent,
+  localizeFormula,
+  localizeRule,
+  localizeTaxonomyItem,
+} from '../i18n/data';
+import { localizeFormulaError, translate, type MessageKey } from '../i18n/messages';
 import type {
   CheckResult,
   CompanyView,
@@ -19,6 +27,7 @@ import type {
   FilingResult,
   FormulaDef,
   FormulaUnit,
+  Locale,
   MetricResult,
   MetricStatus,
   Observation,
@@ -45,6 +54,7 @@ function buildEvidence(
   fact: FactVersion,
   activeFilingsById: Map<string, Filing>,
   tolerancePct: number,
+  locale: Locale,
 ): EvidenceResult {
   const activeObservations = fact.observations.filter(
     (observation) => activeFilingsById.has(observation.filingId),
@@ -99,18 +109,25 @@ function buildEvidence(
   if (distinctFilings < 2) {
     status = 'SINGLE_SOURCE';
     grade = 'B';
-    label = 'Single source';
-    summary = 'One active filing supports this version. No independent second source is available.';
+    label = translate(locale, 'engine.evidence.singleLabel');
+    summary = translate(locale, 'engine.evidence.singleSummary');
   } else if (!allAgree) {
     status = 'CONFLICT';
     grade = 'C';
-    label = 'Sources disagree';
-    summary = `${distinctFilings} active filings differ by ${spreadPct.toFixed(2)}%; the tolerance is ${tolerancePct.toFixed(2)}%.`;
+    label = translate(locale, 'engine.evidence.conflictLabel');
+    summary = translate(locale, 'engine.evidence.conflictSummary', {
+      count: distinctFilings,
+      spread: spreadPct.toFixed(2),
+      tolerance: tolerancePct.toFixed(2),
+    });
   } else {
     status = 'CORROBORATED';
     grade = 'A';
-    label = 'Corroborated';
-    summary = `${distinctFilings} active filings agree within ${tolerancePct.toFixed(2)}%.`;
+    label = translate(locale, 'engine.evidence.corroboratedLabel');
+    summary = translate(locale, 'engine.evidence.corroboratedSummary', {
+      count: distinctFilings,
+      tolerance: tolerancePct.toFixed(2),
+    });
   }
 
   return {
@@ -150,22 +167,29 @@ function evaluateNumbers(node: FormulaNode, values: Map<string, number>): number
   }
 }
 
-function formatCheckAmount(value: number, currency: string): string {
-  return `${(value / UNIT_MULTIPLIER).toLocaleString('en-US', {
+function formatCheckAmount(value: number, currency: string, locale: Locale): string {
+  const amount = (value / UNIT_MULTIPLIER).toLocaleString('en-US', {
     maximumFractionDigits: 2,
     minimumFractionDigits: 1,
-  })} ${currency} million`;
+  });
+  return translate(locale, 'engine.check.amount', { value: amount, currency });
 }
 
 function runChecks(
   data: Dataset,
   event: ReportingEvent,
   factsByItem: Map<string, FactResult>,
+  locale: Locale,
 ): CheckResult[] {
   return data.rules.map((rule) => {
+    const localizedRule = localizeRule(rule, locale);
+    const separator = locale === 'zh-CN' ? '、' : ', ';
     const identifiers = collectIdentifiers(rule.expression);
     const labels = identifiers.map(
-      (identifier) => data.taxonomy.find((item) => item.id === identifier)?.label ?? identifier,
+      (identifier) => {
+        const item = data.taxonomy.find((candidate) => candidate.id === identifier);
+        return item ? localizeTaxonomyItem(item, locale).label : identifier;
+      },
     );
     const ruleFacts = identifiers
       .map((identifier) => factsByItem.get(identifier))
@@ -173,9 +197,11 @@ function runChecks(
 
     if (!rule.applicableTemplates.includes(event.template)) {
       return {
-        rule,
+        rule: localizedRule,
         status: 'NOT_APPLICABLE',
-        detail: `Not applicable to the ${event.template} template.`,
+        detail: translate(locale, 'engine.check.notApplicable', {
+          template: humanizeEnum(event.template, locale),
+        }),
         difference: null,
         tolerance: null,
         facts: ruleFacts,
@@ -184,9 +210,15 @@ function runChecks(
 
     if (ruleFacts.length !== identifiers.length) {
       return {
-        rule,
+        rule: localizedRule,
         status: 'NOT_RUN',
-        detail: `Not run — ${labels.join(', ')} ${labels.length === 1 ? 'is' : 'are'} not reported in this event.`,
+        detail: translate(
+          locale,
+          labels.length === 1
+            ? 'engine.check.notRunMissingOne'
+            : 'engine.check.notRunMissingMany',
+          { items: labels.join(separator) },
+        ),
         difference: null,
         tolerance: null,
         facts: ruleFacts,
@@ -196,11 +228,15 @@ function runChecks(
     const conflicts = ruleFacts.filter((fact) => fact.evidence.status === 'CONFLICT');
     if (conflicts.length > 0) {
       return {
-        rule,
+        rule: localizedRule,
         status: 'BLOCKED',
-        detail: `Not run — ${conflicts
-          .map((fact) => fact.itemName)
-          .join(', ')} ${conflicts.length === 1 ? 'has' : 'have'} conflicting sources.`,
+        detail: translate(
+          locale,
+          conflicts.length === 1
+            ? 'engine.check.notRunConflictOne'
+            : 'engine.check.notRunConflictMany',
+          { items: conflicts.map((fact) => fact.itemName).join(separator) },
+        ),
         difference: null,
         tolerance: null,
         facts: ruleFacts,
@@ -213,12 +249,16 @@ function runChecks(
     const tolerance = (maxAbs * rule.tolerancePct) / 100;
     const passed = difference <= tolerance + 1e-9;
     return {
-      rule,
+      rule: localizedRule,
       status: passed ? 'PASSED' : 'FAILED',
-      detail: `${passed ? 'Passed' : 'Failed'} — difference ${formatCheckAmount(
-        difference,
-        event.presentationCurrency,
-      )}; tolerance ${formatCheckAmount(tolerance, event.presentationCurrency)}.`,
+      detail: translate(
+        locale,
+        passed ? 'engine.check.passed' : 'engine.check.failed',
+        {
+          difference: formatCheckAmount(difference, event.presentationCurrency, locale),
+          tolerance: formatCheckAmount(tolerance, event.presentationCurrency, locale),
+        },
+      ),
       difference,
       tolerance,
       facts: ruleFacts,
@@ -247,6 +287,7 @@ interface EvaluationContext {
   event: ReportingEvent;
   factsByItem: Map<string, FactResult>;
   checks: CheckResult[];
+  locale: Locale;
 }
 
 interface MetricSpec {
@@ -324,7 +365,7 @@ function failResult(
     currency: null,
     grade: null,
     evidenceStatus: 'UNAVAILABLE',
-    message: messages.join(' ') || 'The metric could not be calculated.',
+    message: messages.join(' ') || translate(ctx.locale, 'engine.metric.cannot'),
     reasons: dedupe(relevant.map((failure) => failure.code)),
     leaves: [...outcome.leaves.values()],
     dependencies: [...outcome.dependencies],
@@ -337,11 +378,15 @@ function weakestGrade(leaves: FactResult[]): EvidenceGrade {
   return 'A';
 }
 
-function metricMessage(status: MetricStatus, grade: EvidenceGrade | null): string {
+function metricMessage(
+  status: MetricStatus,
+  grade: EvidenceGrade | null,
+  locale: Locale,
+): string {
   if (status === 'OK') {
     return grade === 'A'
-      ? 'Calculated from corroborated reported inputs.'
-      : 'Calculated, but at least one input has a single source.';
+      ? translate(locale, 'engine.metric.okCorroborated')
+      : translate(locale, 'engine.metric.okSingle');
   }
   return '';
 }
@@ -361,15 +406,24 @@ function evaluateMetric(
       spec,
       'BLOCKED',
       emptyOutcome(),
-      [{ kind: 'blocked', code: 'FORMULA_CYCLE', message: 'This formula depends on itself.' }],
+      [
+        {
+          kind: 'blocked',
+          code: 'FORMULA_CYCLE',
+          message: translate(ctx.locale, 'engine.metric.cycle'),
+        },
+      ],
     );
   }
 
   if (!spec.applicableTemplates.includes(ctx.event.template)) {
     const message =
       ctx.event.template === 'BANK'
-        ? `${spec.name} is not defined for a bank in this release. A non-answer is the correct answer here.`
-        : `${spec.name} is not defined for the ${ctx.event.template.toLowerCase()} template.`;
+        ? translate(ctx.locale, 'engine.metric.bankNotApplicable', { name: spec.name })
+        : translate(ctx.locale, 'engine.metric.templateNotApplicable', {
+            name: spec.name,
+            template: humanizeEnum(ctx.event.template, ctx.locale),
+          });
     const result = failResult(ctx, spec, 'NOT_APPLICABLE', emptyOutcome(), [
       { kind: 'not_applicable', code: 'TEMPLATE_NOT_APPLICABLE', message },
     ]);
@@ -385,7 +439,9 @@ function evaluateMetric(
       {
         kind: 'not_applicable',
         code: 'EXPENSE_VIEW_NOT_APPLICABLE',
-        message: `${spec.name} requires expenses to be presented by function; this event presents them by nature.`,
+        message: translate(ctx.locale, 'engine.metric.expenseNotApplicable', {
+          name: spec.name,
+        }),
       },
     ]);
     cache.set(spec.id, result);
@@ -400,7 +456,10 @@ function evaluateMetric(
       {
         kind: 'blocked',
         code: 'VALIDATION_FAILED',
-        message: `Blocked by ${failedChecks[0].rule.name.toLowerCase()}: ${failedChecks[0].detail}`,
+        message: translate(ctx.locale, 'engine.metric.validationFailed', {
+          rule: failedChecks[0].rule.name,
+          detail: failedChecks[0].detail,
+        }),
       },
     ]);
     cache.set(spec.id, result);
@@ -415,7 +474,7 @@ function evaluateMetric(
       {
         kind: 'blocked',
         code: 'FORMULA_ERROR',
-        message: (error as Error).message,
+        message: localizeFormulaError((error as Error).message, ctx.locale),
       },
     ]);
     cache.set(spec.id, result);
@@ -425,7 +484,9 @@ function evaluateMetric(
   stack.add(spec.id);
   const data = ctx.data;
   const taxonomyIds = new Set(data.taxonomy.map((item) => item.id));
-  const formulasById = new Map(data.formulas.map((formula) => [formula.id, formula]));
+  const formulasById = new Map(
+    data.formulas.map((formula) => [formula.id, localizeFormula(formula, ctx.locale)]),
+  );
 
   const evalNode = (node: FormulaNode): EvalOutcome => {
     if (node.type === 'number') {
@@ -436,14 +497,17 @@ function evaluateMetric(
       const fact = ctx.factsByItem.get(node.name);
       if (taxonomyIds.has(node.name)) {
         if (!fact) {
-          const label = data.taxonomy.find((item) => item.id === node.name)?.label ?? node.name;
+          const taxonomyItem = data.taxonomy.find((item) => item.id === node.name);
+          const label = taxonomyItem
+            ? localizeTaxonomyItem(taxonomyItem, ctx.locale).label
+            : node.name;
           return {
             ...emptyOutcome(),
             failures: [
               {
                 kind: 'missing',
                 code: 'MISSING_INPUT',
-                message: `Missing reported input: ${label}.`,
+                message: translate(ctx.locale, 'engine.metric.missingInput', { item: label }),
               },
             ],
           };
@@ -459,7 +523,9 @@ function evaluateMetric(
               {
                 kind: 'blocked',
                 code: 'INPUT_CONFLICT',
-                message: `${fact.itemName} has conflicting source values. Resolve the conflict before using this metric.`,
+                message: translate(ctx.locale, 'engine.metric.conflict', {
+                  item: fact.itemName,
+                }),
               },
             ],
           };
@@ -513,7 +579,9 @@ function evaluateMetric(
           {
             kind: 'blocked',
             code: 'UNKNOWN_IDENTIFIER',
-            message: `Unknown identifier "${node.name}".`,
+            message: translate(ctx.locale, 'engine.metric.unknownIdentifier', {
+              identifier: node.name,
+            }),
           },
         ],
       };
@@ -568,7 +636,10 @@ function evaluateMetric(
           addFailure({
             kind: 'blocked',
             code: 'CURRENCY_MISMATCH',
-            message: `Cannot combine ${lc} and ${rc} without an exchange rate.`,
+            message: translate(ctx.locale, 'engine.metric.currencyCombine', {
+              left: lc,
+              right: rc,
+            }),
           });
           return combined;
         }
@@ -581,7 +652,7 @@ function evaluateMetric(
           addFailure({
             kind: 'blocked',
             code: 'INCOMPATIBLE_UNITS',
-            message: 'Cannot multiply two currency amounts.',
+            message: translate(ctx.locale, 'engine.metric.multiplyCurrency'),
           });
           return combined;
         }
@@ -594,7 +665,7 @@ function evaluateMetric(
           addFailure({
             kind: 'blocked',
             code: 'ZERO_DENOMINATOR',
-            message: 'The formula divides by zero.',
+            message: translate(ctx.locale, 'engine.metric.divideZero'),
           });
           return combined;
         }
@@ -603,7 +674,10 @@ function evaluateMetric(
             addFailure({
               kind: 'blocked',
               code: 'CURRENCY_MISMATCH',
-              message: `Cannot divide ${lc} by ${rc} without an exchange rate.`,
+              message: translate(ctx.locale, 'engine.metric.currencyDivide', {
+                left: lc,
+                right: rc,
+              }),
             });
             return combined;
           }
@@ -615,7 +689,7 @@ function evaluateMetric(
           addFailure({
             kind: 'blocked',
             code: 'INCOMPATIBLE_UNITS',
-            message: 'Cannot divide a scalar by a currency amount.',
+            message: translate(ctx.locale, 'engine.metric.divideScalarByCurrency'),
           });
           return combined;
         }
@@ -655,7 +729,13 @@ function evaluateMetric(
       outcome,
       missing.length > 0
         ? missing
-        : [{ kind: 'missing', code: 'NO_VALUE', message: 'No value could be calculated.' }],
+        : [
+            {
+              kind: 'missing',
+              code: 'NO_VALUE',
+              message: translate(ctx.locale, 'engine.metric.noValue'),
+            },
+          ],
     );
     cache.set(spec.id, result);
     return result;
@@ -666,7 +746,7 @@ function evaluateMetric(
       {
         kind: 'blocked',
         code: 'UNIT_MISMATCH',
-        message: 'Currency output requires an expression that resolves to a currency amount.',
+        message: translate(ctx.locale, 'engine.metric.currencyOutputNeedsAmount'),
       },
     ]);
     cache.set(spec.id, result);
@@ -678,7 +758,7 @@ function evaluateMetric(
       {
         kind: 'blocked',
         code: 'UNIT_MISMATCH',
-        message: 'Percent output requires a dimensionless expression, not a currency amount.',
+        message: translate(ctx.locale, 'engine.metric.percentOutputNeedsDimensionless'),
       },
     ]);
     cache.set(spec.id, result);
@@ -691,7 +771,7 @@ function evaluateMetric(
       {
         kind: 'blocked',
         code: 'NO_REPORTED_INPUT',
-        message: 'The formula does not reference any reported fact.',
+        message: translate(ctx.locale, 'engine.metric.noReportedInput'),
       },
     ]);
     cache.set(spec.id, result);
@@ -712,7 +792,7 @@ function evaluateMetric(
     currency: spec.unit === 'currency' ? outcome.currency : null,
     grade,
     evidenceStatus: grade === 'A' ? 'CORROBORATED' : 'SINGLE_SOURCE',
-    message: metricMessage('OK', grade),
+    message: metricMessage('OK', grade, ctx.locale),
     reasons: [],
     leaves,
     dependencies: [...outcome.dependencies],
@@ -721,12 +801,17 @@ function evaluateMetric(
   return result;
 }
 
-function contextForCompany(data: Dataset, companyView: CompanyView): EvaluationContext {
+function contextForCompany(
+  data: Dataset,
+  companyView: CompanyView,
+  locale: Locale,
+): EvaluationContext {
   return {
     data,
     event: companyView.event,
     factsByItem: new Map(companyView.facts.map((fact) => [fact.item, fact])),
     checks: companyView.checks,
+    locale,
   };
 }
 
@@ -752,11 +837,13 @@ function resolveFilingResults(
     });
 }
 
-export function compileView(data: Dataset, asOf: string): CompiledView {
+export function compileView(data: Dataset, asOf: string, locale: Locale = 'en'): CompiledView {
   const asOfTime = asTime(asOf);
   const tolerancePct = data.manifest.evidenceTolerancePct;
   const canonical = canonicalFilingIds(data);
-  const taxonomyById = new Map(data.taxonomy.map((item) => [item.id, item]));
+  const taxonomyById = new Map(
+    data.taxonomy.map((item) => [item.id, localizeTaxonomyItem(item, locale)]),
+  );
   const toleranceDate = asOfTime;
   const companyViews: CompanyView[] = [];
 
@@ -789,7 +876,7 @@ export function compileView(data: Dataset, asOf: string): CompiledView {
       const selected = versions[versions.length - 1];
       const taxonomyItem = taxonomyById.get(selected.item);
       if (!taxonomyItem) throw new Error(`Unknown item ${selected.item}.`);
-      const evidence = buildEvidence(selected, activeFilingsById, tolerancePct);
+      const evidence = buildEvidence(selected, activeFilingsById, tolerancePct, locale);
       const primary = evidence.observations[0];
       facts.push({
         logicalId: selected.logicalId,
@@ -801,7 +888,7 @@ export function compileView(data: Dataset, asOf: string): CompiledView {
         amount: primary.observation.amount,
         normalizedValue: primary.normalizedValue,
         currency: primary.observation.currency,
-        unitLabel: `${primary.observation.currency} million`,
+        unitLabel: translate(locale, 'paper.million', { currency: primary.observation.currency }),
         changeNote: selected.changeNote ?? null,
         evidence,
         primary,
@@ -815,7 +902,7 @@ export function compileView(data: Dataset, asOf: string): CompiledView {
     );
 
     const factsByItem = new Map(facts.map((fact) => [fact.item, fact]));
-    const checks = runChecks(data, event, factsByItem);
+    const checks = runChecks(data, event, factsByItem, locale);
     const baseView: CompanyView = {
       company,
       event,
@@ -825,10 +912,10 @@ export function compileView(data: Dataset, asOf: string): CompiledView {
       derived: {},
       checks,
     };
-    const context = contextForCompany(data, baseView);
+    const context = contextForCompany(data, baseView, locale);
     const cache = new Map<string, MetricResult>();
     for (const formula of [...data.formulas].sort((a, b) => a.order - b.order)) {
-      evaluateMetric(context, formula, cache, new Set());
+      evaluateMetric(context, localizeFormula(formula, locale), cache, new Set());
     }
     baseView.derived = Object.fromEntries(cache.entries());
     companyViews.push(baseView);
@@ -846,6 +933,7 @@ export function compileView(data: Dataset, asOf: string): CompiledView {
 
   return {
     asOf,
+    locale,
     preset: data.manifest.presets.find((preset) => preset.at === asOf) ?? null,
     tolerancePct,
     stats: {
@@ -872,8 +960,11 @@ export function evaluateDraftFormula(
   view: CompiledView,
   draft: DraftFormulaInput,
 ): { results: DraftCompanyResult[]; error: string | null } {
+  const locale = view.locale ?? 'en';
   const expression = draft.expression.trim();
-  if (!expression) return { results: [], error: 'Enter a formula to evaluate.' };
+  if (!expression) {
+    return { results: [], error: translate(locale, 'engine.draft.empty') };
+  }
 
   try {
     parseFormula(expression);
@@ -882,7 +973,7 @@ export function evaluateDraftFormula(
       if (!allowed.has(identifier)) {
         return {
           results: [],
-          error: `Unknown identifier "${identifier}". Use an item from the data dictionary or a saved metric.`,
+          error: translate(locale, 'engine.draft.unknown', { identifier }),
         };
       }
     }
@@ -897,16 +988,16 @@ export function evaluateDraftFormula(
   const spec: MetricSpec = {
     id: 'DRAFT',
     version: 'draft',
-    name: draft.name?.trim() || 'Draft formula',
-    shortName: 'Draft',
-    description: 'A local formula draft. It uses the same evidence gates as the saved formula library.',
+    name: draft.name?.trim() || translate(locale, 'engine.draft.name'),
+    shortName: translate(locale, 'lab.draft'),
+    description: translate(locale, 'engine.draft.description'),
     expression,
     unit: draft.unit,
     applicableTemplates: ['CORPORATE', 'MINING'],
   };
 
   const results = view.companies.map((companyView) => {
-    const context = contextForCompany(data, companyView);
+    const context = contextForCompany(data, companyView, locale);
     const cache = new Map<string, MetricResult>(Object.entries(companyView.derived));
     return {
       companyId: companyView.company.id,
@@ -916,18 +1007,22 @@ export function evaluateDraftFormula(
   return { results, error: null };
 }
 
-function unavailableLabel(result: MetricResult): string {
-  if (result.status === 'NOT_APPLICABLE') return `not applicable — ${result.message}`;
-  if (result.status === 'BLOCKED') return `review required — ${result.message}`;
-  return `not available — ${result.message}`;
+function unavailableLabel(result: MetricResult, locale: Locale): string {
+  const key =
+    result.status === 'NOT_APPLICABLE'
+      ? 'engine.unavailable.notApplicable'
+      : result.status === 'BLOCKED'
+        ? 'engine.unavailable.blocked'
+        : 'engine.unavailable.missing';
+  return translate(locale, key, { message: result.message });
 }
 
 function templateFamily(template: Template): 'FINANCIAL' | 'NON_FINANCIAL' {
   return template === 'BANK' ? 'FINANCIAL' : 'NON_FINANCIAL';
 }
 
-function formatDate(date: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
+function formatDate(date: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale === 'zh-CN' ? 'zh-CN' : 'en-GB', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -942,6 +1037,7 @@ export function comparePair(
   rightCompanyId: string,
   metricId: string,
 ): PairComparison {
+  const locale = view.locale ?? 'en';
   const leftView = view.companies.find((candidate) => candidate.company.id === leftCompanyId);
   const rightView = view.companies.find((candidate) => candidate.company.id === rightCompanyId);
   if (!leftView || !rightView) throw new Error('Both companies must exist in the snapshot.');
@@ -951,28 +1047,49 @@ export function comparePair(
 
   const flags: PairFlag[] = [];
   const bothUsable = left.status === 'OK' && right.status === 'OK';
+  const addFlag = (
+    code: string,
+    severity: PairFlag['severity'],
+    variables: Record<string, string | number>,
+  ) => {
+    flags.push({
+      code,
+      label: translate(locale, `flag.${code}.label` as MessageKey),
+      detail: translate(locale, `flag.${code}.detail` as MessageKey, variables),
+      severity,
+    });
+  };
+  const expenseWord = (view: ReportingEvent['expenseView']) =>
+    locale === 'zh-CN'
+      ? humanizeEnum(view, locale)
+      : view === 'BY_NATURE'
+        ? 'by nature'
+        : 'by function';
+  const revenueWord = (basis: ReportingEvent['revenueBasis']) =>
+    locale === 'zh-CN'
+      ? humanizeEnum(basis, locale)
+      : basis === 'NET_AGENT'
+        ? 'net (agent)'
+        : 'gross (principal)';
 
   if (!bothUsable) {
-    const leftDetail =
-      left.status === 'OK' ? 'available' : unavailableLabel(left);
-    const rightDetail =
-      right.status === 'OK' ? 'available' : unavailableLabel(right);
-    flags.push({
-      code: 'VALUE_UNAVAILABLE',
-      label: 'At least one value is unavailable',
-      detail: `${leftView.company.shortName}: ${leftDetail}. ${rightView.company.shortName}: ${rightDetail}.`,
-      severity: 'BLOCKER',
+    const available = translate(locale, 'engine.unavailable.available');
+    addFlag('VALUE_UNAVAILABLE', 'BLOCKER', {
+      left: leftView.company.shortName,
+      right: rightView.company.shortName,
+      leftDetail: left.status === 'OK' ? available : unavailableLabel(left, locale),
+      rightDetail: right.status === 'OK' ? available : unavailableLabel(right, locale),
     });
   }
 
   if (
     templateFamily(leftView.event.template) !== templateFamily(rightView.event.template)
   ) {
-    flags.push({
-      code: 'TEMPLATE_MISMATCH',
-      label: 'Industry templates do not line up',
-      detail: `${leftView.company.shortName} uses ${leftView.event.template}; ${rightView.company.shortName} uses ${rightView.event.template}. Corporate EBITDA is not a meaningful measure for a bank.`,
-      severity: 'BLOCKER',
+    addFlag('TEMPLATE_MISMATCH', 'BLOCKER', {
+      left: leftView.company.shortName,
+      right: rightView.company.shortName,
+      leftTemplate: humanizeEnum(leftView.event.template, locale),
+      rightTemplate: humanizeEnum(rightView.event.template, locale),
     });
   }
 
@@ -981,11 +1098,11 @@ export function comparePair(
     left.unit === 'currency' &&
     left.currency !== right.currency
   ) {
-    flags.push({
-      code: 'CURRENCY_NOT_CONVERTED',
-      label: 'Different currencies, no FX conversion',
-      detail: `${leftView.company.shortName} reports in ${left.currency}; ${rightView.company.shortName} reports in ${right.currency}. This prototype does not apply an exchange rate.`,
-      severity: 'BLOCKER',
+    addFlag('CURRENCY_NOT_CONVERTED', 'BLOCKER', {
+      left: leftView.company.shortName,
+      right: rightView.company.shortName,
+      leftCurrency: left.currency ?? '—',
+      rightCurrency: right.currency ?? '—',
     });
   }
 
@@ -996,63 +1113,65 @@ export function comparePair(
     const bn = rightView.company.shortName;
 
     if (a.accountingBasis !== b.accountingBasis) {
-      flags.push({
-        code: 'ACCOUNTING_BASIS_DIFFERS',
-        label: 'Accounting bases differ',
-        detail: `${an} reports under ${a.accountingBasis}; ${bn} reports under ${b.accountingBasis}. Operating profit and lease accounting can follow different rules; no basis adjustment is applied.`,
-        severity: 'CAUTION',
+      addFlag('ACCOUNTING_BASIS_DIFFERS', 'CAUTION', {
+        left: an,
+        right: bn,
+        leftBasis: humanizeEnum(a.accountingBasis, locale),
+        rightBasis: humanizeEnum(b.accountingBasis, locale),
       });
     } else if (a.presentationStandard !== b.presentationStandard) {
-      flags.push({
-        code: 'PRESENTATION_STANDARD_DIFFERS',
-        label: 'Presentation standards differ',
-        detail: `${an} uses ${a.presentationStandard}; ${bn} uses ${b.presentationStandard}. The operating-profit subtotal may sit at a different point in the income statement.`,
-        severity: 'CAUTION',
+      addFlag('PRESENTATION_STANDARD_DIFFERS', 'CAUTION', {
+        left: an,
+        right: bn,
+        leftStandard: humanizeEnum(a.presentationStandard, locale),
+        rightStandard: humanizeEnum(b.presentationStandard, locale),
       });
     }
 
     if (a.leaseModel !== b.leaseModel) {
-      flags.push({
-        code: 'LEASE_MODEL_DIFFERS',
-        label: 'Lease accounting differs',
-        detail: `${an} uses ${a.leaseModel}; ${bn} uses ${b.leaseModel}. Lease accounting can change operating profit and EBITDA. No adjustment is applied.`,
-        severity: 'CAUTION',
+      addFlag('LEASE_MODEL_DIFFERS', 'CAUTION', {
+        left: an,
+        right: bn,
+        leftModel: humanizeEnum(a.leaseModel, locale),
+        rightModel: humanizeEnum(b.leaseModel, locale),
       });
     }
 
     if (a.expenseView !== b.expenseView) {
-      flags.push({
-        code: 'EXPENSE_VIEW_DIFFERS',
-        label: 'Expense presentation differs',
-        detail: `${an} presents expenses ${a.expenseView === 'BY_NATURE' ? 'by nature' : 'by function'}; ${bn} presents them ${b.expenseView === 'BY_NATURE' ? 'by nature' : 'by function'}. D&A can appear in different lines or only in the notes.`,
-        severity: 'CAUTION',
+      addFlag('EXPENSE_VIEW_DIFFERS', 'CAUTION', {
+        left: an,
+        right: bn,
+        leftView: expenseWord(a.expenseView),
+        rightView: expenseWord(b.expenseView),
       });
     }
 
     if (a.period.end !== b.period.end) {
-      flags.push({
-        code: 'PERIOD_MISALIGNED',
-        label: 'Fiscal periods are not aligned',
-        detail: `${an} ${a.period.label} ends ${formatDate(a.period.end)}; ${bn} ${b.period.label} ends ${formatDate(b.period.end)}. No calendarisation or TTM alignment is applied.`,
-        severity: 'CAUTION',
+      addFlag('PERIOD_MISALIGNED', 'CAUTION', {
+        left: an,
+        right: bn,
+        leftPeriod: localizeEvent(a, locale).period.label,
+        rightPeriod: localizeEvent(b, locale).period.label,
+        leftDate: formatDate(a.period.end, locale),
+        rightDate: formatDate(b.period.end, locale),
       });
     }
 
     if (a.revenueBasis !== b.revenueBasis) {
-      flags.push({
-        code: 'REVENUE_BASIS_DIFFERS',
-        label: 'Revenue is presented on different bases',
-        detail: `${an} reports revenue ${a.revenueBasis === 'NET_AGENT' ? 'net (agent)' : 'gross (principal)'}; ${bn} reports it ${b.revenueBasis === 'NET_AGENT' ? 'net (agent)' : 'gross (principal)'}. Revenue levels and any margin comparison are affected.`,
-        severity: 'CAUTION',
+      addFlag('REVENUE_BASIS_DIFFERS', 'CAUTION', {
+        left: an,
+        right: bn,
+        leftBasis: revenueWord(a.revenueBasis),
+        rightBasis: revenueWord(b.revenueBasis),
       });
     }
 
     if (left.grade === 'B' || right.grade === 'B') {
-      flags.push({
-        code: 'SINGLE_SOURCE_EVIDENCE',
-        label: 'A usable value depends on one source',
-        detail: `Evidence grades are ${an} ${left.grade ?? '—'} and ${bn} ${right.grade ?? '—'}. At least one input is supported by a single filing rather than independent corroboration.`,
-        severity: 'CAUTION',
+      addFlag('SINGLE_SOURCE_EVIDENCE', 'CAUTION', {
+        left: an,
+        right: bn,
+        leftGrade: left.grade ?? '—',
+        rightGrade: right.grade ?? '—',
       });
     }
   }
@@ -1062,13 +1181,17 @@ export function comparePair(
 
   let summary: string;
   if (verdict === 'ALIGNED') {
-    summary = 'No tracked basis, period, presentation or evidence differences. This is not a guarantee of comparability.';
+    summary = translate(locale, 'engine.pair.aligned');
   } else if (verdict === 'BLOCKED') {
     summary = bothUsable
-      ? 'Both values exist, but the units or issuer types cannot be compared on this metric without a different question or an explicit conversion.'
-      : 'One or more values cannot support a comparison yet. Resolve the blocker instead of ranking the numbers.';
+      ? translate(locale, 'engine.pair.blockedUsable')
+      : translate(locale, 'engine.pair.blockedUnavailable');
   } else {
-    summary = `${flags.length} tracked ${flags.length === 1 ? 'difference sits' : 'differences sit'} between these numbers. Read the flags before comparing them.`;
+    summary = translate(
+      locale,
+      flags.length === 1 ? 'engine.pair.cautionOne' : 'engine.pair.cautionMany',
+      { count: flags.length },
+    );
   }
 
   return {

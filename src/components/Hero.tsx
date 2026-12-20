@@ -1,6 +1,8 @@
 import { ArrowDown, ArrowUpRight, Clock3 } from 'lucide-react';
 import { formatDateShort } from '../core/format';
 import type { CompiledView, Dataset } from '../core/types';
+import { localizeManifest } from '../i18n/data';
+import { useI18n } from '../i18n/I18nContext';
 
 export function Hero({
   data,
@@ -11,12 +13,14 @@ export function Hero({
   view: CompiledView;
   metricId: string;
 }) {
-  const { manifest } = data;
-  const [firstLine, ...restLines] = manifest.title.split(',');
-  const secondLine = restLines.join(',').trim();
+  const { locale, t } = useI18n();
+  const manifest = localizeManifest(data.manifest, locale);
   const metric = view.companies[0]?.derived[metricId];
   const usable = view.stats.usableByMetric[metricId] ?? 0;
-  const factLabel = `${view.stats.factsKnown} fact${view.stats.factsKnown === 1 ? '' : 's'}`;
+  const factLabel = t(
+    view.stats.factsKnown === 1 ? 'hero.factOne' : 'hero.factMany',
+    { count: view.stats.factsKnown },
+  );
 
   return (
     <section className="hero" id="top">
@@ -28,32 +32,28 @@ export function Hero({
             {manifest.eyebrow}
           </div>
           <h1>
-            {firstLine},
-            {secondLine && (
-              <>
-                <br />
-                <em>{secondLine}</em>
-              </>
-            )}
+            {t('hero.titleLine1')}
+            <br />
+            <em>{t('hero.titleLine2')}</em>
           </h1>
           <p className="hero-description">{manifest.description}</p>
           <div className="hero-actions">
             <a className="button button-primary" href="#decision">
-              Explore the evidence
+              {t('hero.explore')}
               <ArrowDown size={16} aria-hidden="true" />
             </a>
             <a className="text-link" href="#method">
-              Read the limits
+              {t('hero.limits')}
               <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           </div>
           <p className="hero-notice">{manifest.notice}</p>
         </div>
 
-        <aside className="case-file" aria-label="This data pack at a glance">
+        <aside className="case-file" aria-label={t('hero.caseFileAria')}>
           <div className="case-file-top">
-            <span>Case file / 001</span>
-            <span className="synthetic-stamp">Synthetic data</span>
+            <span>{t('hero.caseFile')}</span>
+            <span className="synthetic-stamp">{t('hero.syntheticData')}</span>
           </div>
           <div className="case-file-main">
             <div className="case-file-number">
@@ -61,27 +61,27 @@ export function Hero({
               <span className="number-total"> / {String(view.stats.companies).padStart(2, '0')}</span>
             </div>
             <p className="case-file-caption">
-              issuer groups have a usable {metric?.shortName ?? 'value'} in this snapshot.
+              {t('hero.usableCaption', { metric: metric?.shortName ?? 'value' })}
             </p>
           </div>
           <dl className="case-file-ledger">
             <div>
-              <dt>Unique filings</dt>
+              <dt>{t('hero.uniqueFilings')}</dt>
               <dd>{String(view.stats.activeFilings).padStart(2, '0')}</dd>
             </div>
             <div>
-              <dt>Facts with evidence</dt>
+              <dt>{t('hero.factsWithEvidence')}</dt>
               <dd>{String(view.stats.factsKnown).padStart(2, '0')}</dd>
             </div>
             <div>
-              <dt>Conflicts flagged</dt>
+              <dt>{t('hero.conflictsFlagged')}</dt>
               <dd>{String(view.stats.conflictedFacts).padStart(2, '0')}</dd>
             </div>
           </dl>
           <div className="case-file-foot">
             <span>
               <Clock3 size={14} aria-hidden="true" />
-              Snapshot as known at {formatDateShort(view.asOf)}
+              {t('hero.snapshotKnownAt', { date: formatDateShort(view.asOf, locale) })}
             </span>
             <span>{factLabel}</span>
           </div>
@@ -89,26 +89,26 @@ export function Hero({
         </aside>
       </div>
 
-      <div className="container signal-strip" aria-label="Prototype rules">
+      <div className="container signal-strip" aria-label={t('hero.signalAria')}>
         <div className="signal-item">
           <span className="signal-index">01</span>
           <div>
-            <strong>Events, not tickers</strong>
-            <span>One group is counted once</span>
+            <strong>{t('hero.signal1Title')}</strong>
+            <span>{t('hero.signal1Desc')}</span>
           </div>
         </div>
         <div className="signal-item">
           <span className="signal-index">02</span>
           <div>
-            <strong>A conflict blocks the sum</strong>
-            <span>Disagreement never averages away</span>
+            <strong>{t('hero.signal2Title')}</strong>
+            <span>{t('hero.signal2Desc')}</span>
           </div>
         </div>
         <div className="signal-item">
           <span className="signal-index">03</span>
           <div>
-            <strong>Static files, no backend</strong>
-            <span>Every fact lives in a versioned file</span>
+            <strong>{t('hero.signal3Title')}</strong>
+            <span>{t('hero.signal3Desc')}</span>
           </div>
         </div>
       </div>

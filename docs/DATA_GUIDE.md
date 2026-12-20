@@ -1,6 +1,6 @@
 # FinAttest data guide
 
-This guide explains the rules behind the validation pack in [`data/`](../data) and what to change when adding a case. It describes the v0.1 prototype only. The reasoning and roadmap are in [PLAN.md](PLAN.md).
+This guide explains the rules behind the validation pack in [`data/`](../data) and what to change when adding a case. It describes the v0.1 prototype only. The reasoning and roadmap are in [PLAN.md](PLAN.md). The user interface and computed messages are bilingual (English / Simplified Chinese); the Chinese overlay rules are in section 11.
 
 The pack is **synthetic**. Every value, excerpt, hash input, and filing in it is invented to exercise the method.
 
@@ -18,6 +18,9 @@ Everything the application shows comes from these JSON files:
 | [`facts.json`](../data/facts.json) | Logical facts, versions, `knownFrom`, primary filing, observations | All rules in section 4 |
 | [`formulas.json`](../data/formulas.json) | Versioned derived metric definitions | Semver; parseable expression; known identifiers; no cycles; applicable templates |
 | [`validation-rules.json`](../data/validation-rules.json) | Versioned accounting identities evaluated before derivation | Parseable expression; only reported items; non-negative tolerance |
+| [`locales/zh-CN.json`](../data/locales/zh-CN.json) | Chinese presentation overlay for manifest, presets, issuers, event context, taxonomy, filings, formulas, rules and revision notes | Keys are matched by stable ID; missing Chinese text falls back to canonical English |
+| [`ocr-config.json`](../data/ocr-config.json) | Default OCR adapter config — **disabled** | See [OCR.md](OCR.md); default-off is asserted by tests |
+| [`ocr-config.example.json`](../data/ocr-config.example.json) | Runnable enabled example for the local mock OCR bridge | Same schema as the default config; never used implicitly by the workbench |
 
 Run `npm run verify` after editing. It prints any integrity errors and exits with status 1 instead of letting the UI compile a broken pack.
 
@@ -323,11 +326,12 @@ Import from `src/core`:
 | Function | Purpose |
 |---|---|
 | `validateDataset(data)` | Returns an array of data-integrity errors. Empty means valid. |
-| `compileView(data, asOf)` | Returns the full `CompiledView` for a timestamp: companies, facts, evidence, checks, derived metrics, stats. |
+| `compileView(data, asOf, locale = 'en')` | Returns the full `CompiledView` for a timestamp and locale: companies, facts, evidence, checks, derived metrics, stats. |
 | `comparePair(data, view, leftId, rightId, metricId)` | Returns a pair comparability report. |
 | `evaluateDraftFormula(data, view, { expression, unit, name? })` | Evaluates a local draft for every company; returns `{ results, error }`. |
 | `parseFormula`, `tokenizeFormula`, `collectIdentifiers` | Parser utilities for the restricted language. |
 | `formatMetricValue`, `formatMillions`, `formatDateShort` | Presentation helpers. |
+| `runOcr(config, request, runtime?)`, `applyOcrEnv(config, env)` | Optional OCR adapter and environment override; see [OCR.md](OCR.md). Never called by the static UI. |
 
 The functions are deterministic and have no I/O. `data` is loaded once from JSON in `src/core/dataset.ts`; tests clone it to create counterexamples.
 
@@ -345,3 +349,20 @@ The functions are deterministic and have no I/O. `data` is loaded once from JSON
 | `NO_REPORTED_INPUT` | A formula is only constants or derived terms that carry no reported fact; an evidence grade cannot exist without reported inputs. |
 | A metric is `MISSING` after adding a fact | `knownFrom` or primary filing `publishedAt` is after the selected `asOf`, or the logical event ID does not match. |
 | `NOT_RUN` for gross-profit identity | The event lacks cost-of-sales or gross profit (by-nature cases such as Kanso). This is expected; it is not a calculation bug. |
+
+## 11. Language overlay and UI copy
+
+English is the canonical language of the data pack. Chinese is a presentation overlay keyed by stable IDs; it never changes IDs, amounts, dates, formulas or the source excerpts.
+
+- UI copy and dynamic engine messages live in [`src/i18n/messages.ts`](../src/i18n/messages.ts). Each key exists in both `enMessages` and `zhMessages`; TypeScript and a unit test enforce key parity.
+- Data-backed text lives in [`data/locales/zh-CN.json`](../data/locales/zh-CN.json): `manifest`, `presets`, `companies`, `events`, `taxonomy`, `filings`, `formulas`, `rules` and `facts` (change notes). Missing Chinese entries fall back to English rather than breaking the page.
+- `compileView(data, asOf, locale)` localizes fact names, check rules and details, evidence summaries, metric definitions/messages and comparability flags inside the engine, so React does not re-implement domain wording.
+- Canonical field names such as `OPERATING_PROFIT`, `EBITDA_STD`, event IDs and ticker symbols stay the same in both languages. This keeps formulas and exports stable.
+- Only presentation-layer facts localize: event period labels such as `FY2026` become `2026 财年`, and date formatting uses the selected locale. Original filing titles have translated display labels; verbatim excerpts, original line labels and section names remain in the filing's language.
+- The selected language is stored in `localStorage` under `finattest.locale`; initial selection follows `navigator.languages`/`navigator.language` when no choice exists.
+
+To add Chinese content for a new issuer, add matching IDs to the overlay. To add a new UI string, add the key to both dictionaries and let `npm run build` catch a missing Chinese entry. External links to the long-form plan/guide/validation docs are English; this guide, [OCR.md](OCR.md), and [OCR.zh-CN.md](OCR.zh-CN.md) are part of the repository documentation.
+
+## 12. OCR boundary
+
+OCR is deliberately outside the static app and outside evidence publication. The default [`data/ocr-config.json`](../data/ocr-config.json) has `enabled: false`; `runOcr` returns `DISABLED` before any network action. The optional CLI and local mock example are documented in [OCR.md](OCR.md). An OCR response is untrusted text with a confidence gate; it has no code path into `data/facts.json`, derived metrics or evidence grades. To integrate OCR in a future pipeline, add a separate, reviewed mapping step that produces normal fact-version observations with provenance and passes the same validation/evidence gates.

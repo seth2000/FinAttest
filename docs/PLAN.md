@@ -86,9 +86,11 @@ It is deliberately not a terminal, a price feed, a forecasting product, or a rep
 
 ## 3. What is implemented in v0.1.0
 
-The prototype in this repository is the P0 deliverable. It is one static application backed by JSON files, with no runtime API, database, login, crawler, or model call.
+The prototype in this repository is the P0 deliverable. It is one static application backed by JSON files, with no runtime API, database, login, crawler, or model call. The interface is bilingual (English / Simplified Chinese), and an optional OCR adapter exists only as a default-off CLI boundary outside the evidence pack.
 
 ![FinAttest overview](images/overview.png)
+
+Chinese interface: [overview](images/overview-zh-CN.png).
 
 ### 3.1 The data pack
 
@@ -110,6 +112,8 @@ The default comparison, Meridian vs Cedar & Finch on standardised EBITDA, has tw
 - Open any issuer's working paper: formula version, term-by-term inputs, fact versions, evidence grades, validation gate, source excerpts, and filing set.
 - Move the snapshot back to 1 March 2026; later filings and revisions disappear, and the original EBITDA is returned.
 - Type a draft formula in a sandbox; it uses the same reported facts, parser, and evidence gates, and is never saved.
+- Switch the entire interface between English and Simplified Chinese from the header; the choice persists, computed messages localize too, and canonical IDs, formulas, amounts and original filing excerpts do not change.
+- See the OCR adapter's status in the boundary section: disabled by default, never called by the browser, and unable to write into the pack.
 
 ### 3.3 Implementation map
 
@@ -119,7 +123,9 @@ The default comparison, Meridian vs Cedar & Finch on standardised EBITDA, has tw
 | Integrity checks | `src/core/dataset.ts` | Rejects dangling references, duplicate evidence, gap-filled revisions, unknown formula identifiers, and dependency cycles. |
 | Evidence and calculation engine | `src/core/engine.ts` | One deterministic pipeline from `asOf` to facts, evidence, checks, metrics, and pair reports. Shared by CLI and browser. |
 | Restricted formula language | `src/core/formula.ts` | Identifiers, numbers, `+ - * / ( )`; no `eval`, functions, property access, or scripts. |
+| Bilingual overlay | `src/i18n/`, `data/locales/zh-CN.json` | UI copy and engine messages exist in both languages; data-derived text falls back to English when no Chinese overlay entry exists. |
 | Static interface | `src/App.tsx`, `src/components/`, `src/styles.css` | Makes the reasoning inspectable; no backend process. |
+| OCR boundary | `src/core/ocr.ts`, `data/ocr-config*.json`, `scripts/ocr*.ts` | `http-json` adapter, disabled by default; CLI-only; no publishing path from OCR text into evidence. |
 | Verification | `scripts/verify-data.ts`, Vitest files, `scripts/smoke.mjs` | Proves the data invariants, calculation rules, browser interactions, and mobile overflow checks. |
 
 The detailed mechanics are in [the data guide](DATA_GUIDE.md). The run record is in [the validation note](VALIDATION.md).
@@ -229,6 +235,16 @@ OPERATING_PROFIT + DEPRECIATION + AMORTISATION
 | `SINGLE_SOURCE_EVIDENCE` | Caution | Either usable value inherits grade B | At least one input is supported by one active filing, not independent corroboration. |
 
 Blockers are not averaged with cautions. If there are no flags, the verdict is `ALIGNED` and still says this is not a guarantee. These rules describe recorded context; they do not adjust either value and do not claim to quantify a comparable “true” EBITDA.
+
+### 4.9 OCR is opt-in text input, never evidence by itself
+
+- **Default off.** `data/ocr-config.json` ships with `enabled: false`, an empty endpoint, and no credential. Disabled calls return `DISABLED / OCR_DISABLED` before reading a file or touching the network. Tests assert zero `fetch` calls.
+- **Explicitly configurable.** `enabled`, provider, endpoint, bearer-key environment variable name, timeout, bounded retries, language hint and `minConfidence` are configurable in JSON and overridable through `FINATTEST_OCR_*` environment variables. Secrets come only from the environment.
+- **Bridge contract.** The optional CLI posts document bytes as base64 to an `http-json` endpoint and expects `{ text, confidence, blocks?, requestId? }`. HTTPS is required except for localhost testing. Invalid responses and failures are structured errors.
+- **Review, not publication.** Text below `minConfidence` is `NEEDS_REVIEW / LOW_CONFIDENCE`. `runOcr` never creates facts, observations, evidence, or derived metrics. OCR-derived evidence in a future pipeline must carry engine/version/raw response/source location and still pass mapping, validation and evidence gates.
+- **Not a backend or a browser feature.** The static application only shows the configured status. OCR remains a local CLI integration until a future phase justifies a server-side pipeline with a real review workflow and vendor choice.
+
+The full contract and runnable example are in [OCR.md](OCR.md).
 
 ## 5. Architecture: what to keep, and when to add a backend
 

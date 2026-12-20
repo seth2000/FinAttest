@@ -20,7 +20,7 @@ This note records what was actually run for the prototype, what passed, and what
 | Accessibility audit | axe-core 4.14.1 |
 | Runtime requirement | Node.js 22.12 or newer |
 
-The application is static. No database, server process, remote API, secret, or model call is involved at runtime. The smoke test starts and stops a local Vite preview of the built bundle.
+The workbench itself is static. No database, server process, remote API, secret, or model call is involved at runtime. The optional OCR adapter is exercised only by the Node CLI/example and tests. The smoke test starts and stops a local Vite preview of the built bundle.
 
 ## 2. Commands and observed results
 
@@ -54,13 +54,15 @@ The default comparison, Meridian vs Cedar & Finch on `EBITDA_STD`, returns **CAU
 
 ### `npm test` — PASS
 
-**3 test files, 24 tests passed.**
+**5 test files, 35 tests passed.**
 
 | File | Tests | What it covers |
 |---|---:|---|
 | `src/core/__tests__/formula.test.ts` | 4 | Tokenisation, precedence, unary minus, syntax errors and error position, rejection of unsafe or malformed input |
 | `src/core/__tests__/data.test.ts` | 6 | Clean pack integrity; duplicate evidence rejected; revision notes/value change enforced; unknown identifiers rejected; formula cycles detected; observations cannot postdate `knownFrom` |
 | `src/core/__tests__/engine.test.ts` | 14 | Multi-listing/dedup; versioned EBITDA; evidence propagation; conflict blocking; bank `NOT_APPLICABLE`; failed identity blocking derivation; point-in-time isolation; $16m recalculation; five comparability flags; bank/currency blockers; aligned verdict; draft formulas and errors; output-unit and reported-input checks |
+| `src/core/__tests__/ocr.test.ts` | 7 | Default-off config makes zero fetch calls; env overrides; invalid/insecure/missing-key configs fail before fetch; request shape and bearer header; `OK` normalisation; low confidence becomes `NEEDS_REVIEW`; retry/attempts and bad HTTP/response handling |
+| `src/i18n/__tests__/i18n.test.ts` | 4 | Key parity and non-empty translations; manifest/preset/formula/error localisation; Chinese compiled view, checks, evidence and flags; Chinese draft-formula feedback |
 
 Selected assertions worth calling out:
 
@@ -73,24 +75,48 @@ Selected assertions worth calling out:
 - The draft formula with an impairment add-back returns **$1.07bn** for Meridian and **$981m** for Cedar & Finch, with grades A and B. Kanso stays blocked and Aurelia stays not applicable.
 - A formula draft containing an unknown identifier or incomplete syntax returns an error and zero computed company results; `dataset.formulas` is unchanged.
 - A draft labelled Percent whose expression resolves to currency (for example `REVENUE`) is `BLOCKED` with `UNIT_MISMATCH`; a purely numeric draft with no reported input is `BLOCKED` with `NO_REPORTED_INPUT`. Neither gets a grade.
+- In the Chinese compiled view, the EBITDA metric is `标准化 EBITDA`, the operating-profit fact is `营业利润`, the rule is `毛利恒等式`, and Kanso's blocked message contains no English `Operating profit`. Its value and status are unchanged.
+- The default OCR config has `enabled: false` and never calls the injected `fetch`. Enabled configs reject invalid endpoints, non-local plain HTTP, missing bearer-key environment values and invalid confidence thresholds **before** fetch. The example request carries the bearer header, document base64, language and metadata; a `0.62` result with threshold `0.85` becomes `NEEDS_REVIEW / LOW_CONFIDENCE` with the text retained.
+
+### `npm run ocr:example` — PASS
+
+Observed output summary:
+
+```text
+1. Default config — disabled
+   enabled=false → DISABLED (OCR_DISABLED); fetch calls: 0
+
+2. Example config against a local mock OCR bridge at 127.0.0.1:4318
+   enabled=true → OK; confidence=0.94
+   text: "Operating profit 744.0"; requestId=ocr_demo_ok_001; attempts=1
+
+3. Same endpoint — low-confidence OCR result stays reviewable
+   NEEDS_REVIEW (LOW_CONFIDENCE); confidence=0.62
+   text retained for human review: "Operating profit 744.0"
+
+Example bridge received 2 valid POST request(s).
+OCR example: PASS
+```
+
+The mock bridge is in-process on loopback and is closed in a `finally` block. It validates `POST /ocr`, the bearer header, document fields and JSON. The default `npm run ocr` CLI separately printed `OCR: DISABLED` with the default config and stated that no file was read and no network call was made. The scan read by the example is the synthetic image [`examples/ocr/sample-scan.png`](../examples/ocr/sample-scan.png); the returned text is a fixed fixture from the mock, not a claim of real OCR recognition.
 
 ### `npm run build` — PASS
 
 `tsc --noEmit` completed with no errors, followed by a successful Vite 8 production build. The output is a static `dist/` directory with relative asset paths. The main generated assets at the final run were:
 
-- JavaScript: `index-D45Vr6tb.js`, **312.11 kB** (94.63 kB gzip);
-- CSS: `index-Bi7i3XRV.css`, **56.66 kB** (11.18 kB gzip);
+- JavaScript: `index-CswEnY7p.js`, **358.30 kB** (109.40 kB gzip);
+- CSS: `index-CkcJ504O.css`, **60.13 kB** (11.77 kB gzip);
 - self-hosted font subsets and `favicon.svg`; no external font or script request.
 
 Hashed asset filenames can change on a content edit; the sizes above are the observed build at the final check.
 
 ### `npm run smoke -- --capture` — PASS
 
-Fifteen browser checks passed against the built bundle at desktop (1440 × 1000) and mobile (390 × 844) sizes, with **no browser console errors** and no horizontal overflow at either width. The checks include five axe-core audits: the default snapshot, Kanso conflict, the earlier snapshot with Cedar & Finch open, gross margin with blocker flags, and the 390px mobile overview. Each reported **zero serious or critical accessibility violations** at rest.
+Twenty-one browser checks passed against the built bundle at desktop (1440 × 1000) and mobile (390 × 844) sizes, with **no browser console errors** and no horizontal overflow in either language. The checks include **eight axe-core audits**, all reporting zero serious or critical violations at rest: the English default snapshot, Kanso conflict, the earlier snapshot with Cedar & Finch open, gross margin with blocker flags, the Chinese working-paper state after a live switch, the Chinese default snapshot after reload, the 390px Chinese overview, and the 390px English overview.
 
-The ten behaviour checks were:
+The thirteen behaviour checks were:
 
-1. The static bundle loads at desktop width without console errors or overflow.
+1. The static bundle loads at desktop width without errors or overflow. The OCR boundary shows `Off by default`, `Disabled by config` and `Browser calls: 0`.
 2. EBITDA shows two usable values, one blocked calculation, and one non-answer. Kanso has no grade letter.
 3. The comparability lens explains five tracked differences for Meridian vs Cedar & Finch.
 4. Selecting Kanso opens its working paper; the result is `Review required`, both conflicting source cards are present (21,800 and 21,600), the conflict callout appears, and the formula term reads “conflict”.
@@ -99,18 +125,22 @@ The ten behaviour checks were:
 7. Pairing Meridian with Aurelia yields `TEMPLATE_MISMATCH` and `VALUE_UNAVAILABLE`; choosing an issuer already on the other side swaps the pair rather than comparing an issuer with itself.
 8. Cedar & Finch's current working paper shows two revision rows for Revenue, the rebate change note, and the revised **4,836.0** excerpt.
 9. The formula sandbox reproduces the standard and impairment-add-back values, rejects malformed syntax visibly, blocks a currency expression labelled Percent for `UNIT_MISMATCH`, and leaves Kanso blocked and Aurelia not applicable for a draft margin.
-10. The 390px mobile layout has no horizontal overflow and keeps the snapshot selector and metric controls visible.
+10. Clicking **中文** changes `<html lang>`, document title, h1, issuer cards, flags, working-paper metric and evidence headings live without a reload. Chinese values include `已印证`, `单一来源`, `需复核`, `不适用`; the working paper reads `标准化 EBITDA` / `营业利润`; the OCR boundary reads `默认关闭` / `配置为关闭` / `浏览器端调用：0`.
+11. The chosen language persists across a reload. After reload, the document stays `zh-CN`, h1 remains `可比的数字，附带必要的保留。`, and the hero caption reads `可用的 EBITDA`.
+12. At 390 × 844 both Chinese and English layouts have no horizontal overflow, keep the snapshot selector and metric controls, and switch back to English through the visible **EN** button.
+13. The request log contains no request to the OCR endpoint (`:4318` / `/ocr`) and no external request outside the preview origin; browser errors are empty.
 
 The smoke test uses a locally installed Chrome/Edge browser. `npm run smoke -- --capture` also writes the images in [images/](images); these are documentation captures of the actual built interface, not design mockups:
 
-- [Overview](images/overview.png)
+- [Overview](images/overview.png) · [中文概览](images/overview-zh-CN.png)
 - [Decision view](images/decision.png)
 - [Comparability lens](images/comparability.png)
-- [Working paper — revised Cedar & Finch](images/working-paper.png)
+- [Working paper — revised Cedar & Finch](images/working-paper.png) · [中文工作底稿](images/working-paper-zh-CN.png)
 - [Kanso conflict](images/kanso-conflict.png)
 - [Earlier snapshot](images/history-cedar.png)
 - [Formula sandbox](images/formula-lab.png)
-- [Mobile overview](images/mobile.png)
+- [OCR boundary — English](images/ocr-panel.png) · [中文](images/ocr-panel-zh-CN.png)
+- [Mobile overview — English](images/mobile.png) · [中文](images/mobile-zh-CN.png)
 
 ## 3. Scenario summary
 
@@ -126,27 +156,35 @@ The smoke test uses a locally installed Chrome/Edge browser. `npm run smoke -- -
 | Comparison across currencies | Block absolute-currency pairing; ratio may proceed with cautions | Confirmed with a repaired-Kanso fixture in unit tests |
 | Draft formula with add-back | Recalculate, preserve evidence gates, never persist | $972m → $1.07bn for Meridian; Kanso still blocked; file unchanged |
 | Malformed or unknown draft | Refuse before result | Parser/unknown-ID errors surfaced; no result rows |
+| Switch language mid-session | Every string, computed message and dated label localizes; IDs, formulas, amounts and source excerpts stay unchanged | Verified live for English → Chinese, then back to English; 35 unit tests include Chinese engine/draft feedback; preference survives reload |
+| OCR default | Disabled config performs zero fetch calls and touches no file | Unit test and `ocr:example` step 1 both observed 0 calls; browser request log has no OCR call |
+| OCR enabled example | Configurable `http-json` call with auth, timeout and confidence gate | Local mock returned 0.94 → `OK`; 0.62 < 0.85 → `NEEDS_REVIEW`; mock closed |
+| OCR bad configuration | Reject invalid/non-local-HTTP/missing-key config before fetch | Unit tests observed `INVALID_ENDPOINT`, `ENDPOINT_MUST_USE_HTTPS`, `MISSING_API_KEY`, `INVALID_MIN_CONFIDENCE` with zero calls |
+| OCR failure handling | Bound attempts, structured error; bad response invalid | Unit tests observed one retry on 503 → `OK` with attempts=2; 401 → `HTTP_ERROR`; empty text → `INVALID_RESPONSE` |
 
 ## 4. What this validation does not establish
 
 - **No real-world accuracy claim.** The filings, issuers, excerpts, values, and hashes used as evidence inputs are synthetic. Nothing here estimates accuracy on real PDFs, XBRL, HTML, scans, or foreign-language filings.
-- **No extraction validation.** No parser, OCR, crawler, LLM, or label-mapping component exists. Labels and excerpts were authored with the fixtures.
+- **No extraction or real OCR validation.** No PDF parser, crawler, LLM, or label-mapping component exists. The OCR adapter is tested only against a local mock and synthetic image; it does not recognise text, map it to standard items, or write facts.
 - **No demand, pricing, or legal validation.** A working prototype does not prove that analysts will use it, pay for it, or that a source can be redistributed. Those are P1/P2 gates.
 - **No calibrated confidence.** Grades A/B/C are rule-based states. No claim is made that grade A is “99% accurate”.
 - **No general taxonomy claim.** Only seven income-statement items and three derived metrics are exercised. Full financial statements, segments, notes, cash flow, balance sheet, and IFRS 18 transition logic are out of scope.
 - **No FX, TTM, calendarisation, or peer statistics.** Different currencies and periods are flagged, not converted.
-- **No multi-browser or full manual accessibility audit.** axe-core reports no serious or critical automated violations in five tested states, and the mobile/desktop overflow checks pass in Chrome. axe is not a substitute for a manual WCAG audit or screen-reader testing; Firefox and Safari remain unverified.
-- **GitHub-hosted workflows were not executed here.** CI and Pages workflow files are included and syntactically reviewed, but this session did not push to GitHub or observe a remote Actions run. The same `npm run check` command passed locally.
+- **No multi-browser or full manual accessibility audit.** axe-core reports no serious or critical automated violations in eight tested English/Chinese desktop/mobile states, and the overflow checks pass in Chrome. axe is not a substitute for a manual WCAG audit or screen-reader testing; Firefox and Safari remain unverified.
+- **No professional translation review.** Chinese copy is authored as part of the prototype and covered by key-parity/UI tests. Accounting terminology should receive a native/domain review before commercial release.
+- **No real OCR vendor integration.** The `http-json` bridge and local mock are tested; provider-specific SDKs, rate limits, layout recovery and OCR provenance in the evidence pack are future work.
+- **GitHub-hosted workflows were not executed here.** CI and Pages workflow files are included and syntactically reviewed, but this session did not push to GitHub or observe a remote Actions run. The same `npm run check` and `npm run smoke` commands passed locally.
 
 ## 5. Reproduce
 
 ```bash
 npm ci
-npm run check
-npm run smoke
+npm run check            # verify + 35 tests + OCR example + build
+npm run smoke            # English/Chinese browser checks and axe audits
+npm run ocr              # prints OCR: DISABLED with the shipped config
 ```
 
-`npm run smoke` uses a local Chrome or Edge executable. Set `CHROME_PATH` if the browser is installed elsewhere. Add `-- --capture` after the command to refresh the documentation screenshots.
+`npm run check` now includes `npm run ocr:example`. `npm run smoke` uses a local Chrome or Edge executable; set `CHROME_PATH` if it is installed elsewhere. Add `-- --capture` after the command to refresh the documentation screenshots.
 
 To inspect the built site without the browser smoke test:
 

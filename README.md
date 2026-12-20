@@ -2,11 +2,13 @@
 
 **Evidence before comparison.** A file-driven validation prototype for standardised financial data.
 
+**English** | [简体中文](README.zh-CN.md)
+
 FinAttest is a small, static application that asks one question well:
 
 > Can a standardised EBITDA be traced to its reported inputs, blocked when the evidence disagrees, and compared without hiding the reasons two issuers are different?
 
-It is not a production data service. It is the first vertical slice of a staged plan: a working paper for four synthetic issuer groups, with no server, database, crawler, OCR, or LLM in the loop.
+It is not a production data service. It is the first vertical slice of a staged plan: a working paper for four synthetic issuer groups, with no server, database, crawler, or LLM in the loop. An optional OCR adapter is an explicit, default-off CLI boundary and never writes into the evidence pack.
 
 ![FinAttest — evidence before comparison](docs/images/overview.png)
 
@@ -39,9 +41,11 @@ Requires **Node.js 22.12 or newer** and npm.
 npm install
 npm run dev        # http://127.0.0.1:4173
 npm run verify     # validate the file pack and print a calculation summary
-npm test           # core rule tests
+npm test           # unit tests: rules, OCR boundary, bilingual copy
+npm run ocr:example # prove OCR is off by default, then run a local mock example
+npm run ocr        # optional CLI runner; prints DISABLED with the default config
 npm run build      # type-check and build the static bundle into dist/
-npm run smoke      # optional Chrome/Edge checks, including axe accessibility audits
+npm run smoke      # optional bilingual Chrome/Edge checks and axe audits
 ```
 
 `npm run check` runs verification, unit tests, and the production build together. `npm run smoke -- --capture` also regenerates the images in [docs/images](docs/images).
@@ -56,6 +60,8 @@ The production output is plain files in `dist/` and uses relative asset paths, s
 4. **Inspect a conflict.** Select Kanso. Operating profit shows two source values, a 0.92% difference, and a note that the fact is excluded from every derived metric. The formula term itself says “conflict”.
 5. **Move back in time.** Use “As known at” in the header and select **1 Mar 2026 · Before revision**. Cedar & Finch becomes $941m; FY2026 events are not available yet. Return to the current snapshot, open Cedar & Finch's working paper, select Revenue, and see v1 and v2 with the rebate note.
 6. **Change the definition, not the data.** In the formula sandbox choose **Add back impairment**. Meridian becomes $1.07bn and Cedar & Finch $981m. Kanso stays blocked and Aurelia stays not applicable. Type an invalid expression to see the parser refuse it.
+7. **Switch language.** Use **EN / 中文** in the header. The full interface, computed messages and facts localize live; the choice is remembered, and the initial choice follows the browser language. Original filing excerpts remain in their filing language.
+8. **Check the OCR boundary.** In Method, the OCR adapter shows **Disabled by config**. `npm run ocr:example` demonstrates zero calls while disabled, then a runnable local mock integration and a low-confidence review state.
 
 ## How it works
 
@@ -86,13 +92,24 @@ There is no runtime backend. The browser bundles the JSON files and evaluates th
 | Path | Purpose |
 |---|---|
 | [`data/`](data/) | Source-of-truth validation pack: manifest, taxonomy, companies, events, filings, facts, formulas, gate rules. |
-| [`src/core/`](src/core/) | Pure TypeScript domain engine: dataset validation, formula parser, evidence, calculations, comparisons, formatting. |
+| [`data/locales/zh-CN.json`](data/locales/zh-CN.json) | Chinese overlay for issuer context, taxonomy, formulas, rules, presets and revision notes; IDs and amounts never change with language. |
+| [`data/ocr-config.json`](data/ocr-config.json) | Default OCR config: **disabled**. The example is [`data/ocr-config.example.json`](data/ocr-config.example.json). |
+| [`src/core/`](src/core/) | Pure TypeScript domain engine: dataset validation, formula parser, evidence, calculations, comparisons, formatting, plus the optional OCR adapter. |
+| [`src/i18n/`](src/i18n/) | Chinese/English message dictionary, locale context and file-driven data overlays. |
 | [`src/components/`](src/components/) | Interface sections: decision view, comparability lens, working paper, formula sandbox, method. |
 | [`scripts/verify-data.ts`](scripts/verify-data.ts) | Human-readable CLI output of pack integrity and the two snapshots. |
+| [`scripts/ocr.ts`](scripts/ocr.ts), [`scripts/ocr-example.ts`](scripts/ocr-example.ts) | Opt-in OCR CLI and runnable local mock bridge example. |
 | [`scripts/smoke.mjs`](scripts/smoke.mjs) | Playwright smoke test against the built bundle using a locally installed Chrome/Edge. |
 | [`docs/PLAN.md`](docs/PLAN.md) | Refactored, solo-feasible plan v3: review of v2, hypotheses, gates, phases, risks. |
 | [`docs/DATA_GUIDE.md`](docs/DATA_GUIDE.md) | Data contract, evidence rules, formula language, and how to extend the pack. |
+| [`docs/OCR.md`](docs/OCR.md) | OCR configuration reference, HTTP contract, states, example and hard boundaries (also [中文](docs/OCR.zh-CN.md)). |
 | [`docs/VALIDATION.md`](docs/VALIDATION.md) | Commands run, observed results, passed scenarios, and limits. |
+
+## Language and OCR boundary
+
+**Bilingual interface.** English and Simplified Chinese are first-class: static labels, issuer context, taxonomy definitions, formula descriptions, engine messages, flags, checks, dates and disclaimers all localize. The toggle is in the header; the choice persists in `localStorage`. Canonical IDs, formulas, amounts and original filing excerpts are not translated or mutated. The Chinese data overlay lives in [`data/locales/zh-CN.json`](data/locales/zh-CN.json), so adding an issuer does not require touching component copy.
+
+**OCR is an opt-in adapter, not a publishing path.** The browser never calls OCR. [`src/core/ocr.ts`](src/core/ocr.ts) exposes an `http-json` CLI adapter with configurable endpoint, bearer-key environment variable, timeout, bounded retries, language hint and minimum confidence. The shipped [`data/ocr-config.json`](data/ocr-config.json) has `enabled: false`; in that state the adapter returns `DISABLED` before any file read, key lookup or `fetch`. When explicitly enabled, a result below `minConfidence` is `NEEDS_REVIEW`, and no OCR text is ever written into the evidence pack automatically. See [`docs/OCR.md`](docs/OCR.md) or run `npm run ocr:example`.
 
 ## The data contract in brief
 
@@ -110,7 +127,7 @@ Read [docs/DATA_GUIDE.md](docs/DATA_GUIDE.md) for exact fields and rules.
 
 This is a synthetic method test, not a data product. It does **not** include or validate:
 
-- real issuer data, document acquisition, PDF parsing, OCR, XBRL ingestion, translation, or label mapping;
+- real issuer data, document acquisition, PDF parsing, OCR-driven ingestion, XBRL ingestion, translation, or automatic label mapping; the OCR adapter only transports and gates text for a future review step;
 - FX translation, TTM/calendarisation, balance-sheet snapshots, notes, segments, or peer statistics;
 - bank, insurer, REIT, or full IFRS 18 templates and transition logic;
 - numeric confidence scores or calibrated probabilities;

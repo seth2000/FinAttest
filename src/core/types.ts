@@ -1,3 +1,5 @@
+export type Locale = 'en' | 'zh-CN';
+
 export type Template = 'CORPORATE' | 'MINING' | 'BANK';
 export type AccountingBasis = 'IFRS' | 'USGAAP' | 'JGAAP';
 export type PresentationStandard = 'IAS1' | 'IFRS18' | 'US_GAAP' | 'J_GAAP';
@@ -259,6 +261,7 @@ export interface SnapshotStats {
 
 export interface CompiledView {
   asOf: string;
+  locale: Locale;
   preset: ManifestPreset | null;
   tolerancePct: number;
   stats: SnapshotStats;

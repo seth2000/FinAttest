@@ -1,5 +1,7 @@
 import { tokenizeFormula } from '../core/formula';
 import { formatMetricValue, formatMoneyCompact } from '../core/format';
+import { localizeFormula, localizeTaxonomyItem } from '../i18n/data';
+import { useI18n } from '../i18n/I18nContext';
 import type {
   CompanyView,
   Dataset,
@@ -24,6 +26,7 @@ export function FormulaLine({
   company: CompanyView;
   metric: MetricResult;
 }) {
+  const { locale, t } = useI18n();
   let tokens;
   try {
     tokens = tokenizeFormula(metric.expression);
@@ -31,7 +34,9 @@ export function FormulaLine({
     return <code className="equation-raw">{metric.expression}</code>;
   }
 
-  const derivedById = new Map(data.formulas.map((formula) => [formula.id, formula]));
+  const derivedById = new Map(
+    data.formulas.map((formula) => [formula.id, localizeFormula(formula, locale)]),
+  );
   const blockedByValidation =
     metric.status === 'BLOCKED' && metric.reasons.includes('VALIDATION_FAILED');
 
@@ -43,6 +48,7 @@ export function FormulaLine({
           if (token.type === 'IDENTIFIER') {
             const taxonomyItem = data.taxonomy.find((item) => item.id === token.value);
             if (taxonomyItem) {
+              const localizedItem = localizeTaxonomyItem(taxonomyItem, locale);
               const leaf = metric.leaves.find((fact) => fact.item === token.value);
               const state = !leaf
                 ? blockedByValidation
@@ -55,17 +61,17 @@ export function FormulaLine({
                 state === 'ok' && leaf
                   ? formatMoneyCompact(leaf.normalizedValue, leaf.currency)
                   : state === 'conflict'
-                    ? 'conflict'
+                    ? t('formula.conflict')
                     : state === 'blocked'
-                      ? 'blocked'
-                      : 'missing';
+                      ? t('formula.blocked')
+                      : t('formula.missing');
               return (
                 <span
                   className={`equation-term term-${state}`}
                   key={`${token.value}-${index}`}
-                  title={taxonomyItem.definition}
+                  title={localizedItem.definition}
                 >
-                  <span className="term-label">{taxonomyItem.label}</span>
+                  <span className="term-label">{localizedItem.label}</span>
                   <span className="term-value">{display}</span>
                 </span>
               );
@@ -88,7 +94,7 @@ export function FormulaLine({
                           dependency.unit,
                           dependency.currency,
                         )
-                      : 'unavailable'}
+                      : t('formula.unavailable')}
                   </span>
                 </span>
               );
