@@ -30,7 +30,22 @@ FinAttest 是一个小型静态应用，只把一个窄问题讲清楚：
 - 打开工作底稿，逐项查看公式、已报告事实、校验门槛、来源摘录和证据等级；
 - 把时点切回 2026-03-01，观察后续修订消失、原始 EBITDA 被还原；
 - 在公式沙盒里修改定义，仍沿用同一套受限解析器和证据门槛；
-- 用页头的 **EN / 中文** 实时切换整站语言，选择会被记住。
+- 用页头的 **EN / 中文** 实时切换整站语言，选择会被记住；
+- 打开页头的 **项目说明**，了解为什么做这个项目、现在有什么、以后按什么门槛发展。
+
+## 项目说明页
+
+页头的 **项目说明 / About** 会打开一个独立的双语说明页 `#about`（含 `#about-why`、`#about-now`、`#about-next`、`#about-join`），面向上手者和合作方回答三个问题：
+
+- **为什么做：** 同一个财务名称可能掩盖不同的算法；一张干净的表格可能仍是错误的比较；没有证据链的置信度只是表演。
+- **现在如何：** 已经交付的原型、可直接进入工作底稿的四个证明案例、诚实的已知边界，以及测试与浏览器验证结果。
+- **以后怎么走：** P0–P4 的时间投入、过关条件，以及门槛失败时收缩或停下的硬规则。
+
+说明页上的案例卡片可以直接跳回对应发行人的工作底稿；页头会在“说明页导航”和“工作台控件”之间切换。
+
+![中文项目说明页](docs/images/about-overview-zh-CN.png)
+
+[English project story screenshot](docs/images/about-overview.png)
 
 ## 快速开始
 
@@ -78,6 +93,8 @@ npm run smoke       # 可选：Chrome/Edge 双语浏览器检查与 axe 无障�
 | [`data/ocr-config.json`](data/ocr-config.json)、[`data/ocr-config.example.json`](data/ocr-config.example.json) | OCR 默认关闭配置与启用示例。 |
 | [`src/core/`](src/core/) | 纯 TypeScript 领域引擎：数据校验、公式解析、证据、计算、比较、格式化，以及可选 OCR 适配层。 |
 | [`src/i18n/`](src/i18n/) | 中英文词条、语言上下文、数据本地化函数。 |
+| [`src/i18n/story.ts`](src/i18n/story.ts) | 双语项目说明文案：为什么、现状、路线图阶段、参与方式和结束原则。 |
+| [`src/components/ProjectStory.tsx`](src/components/ProjectStory.tsx) | 独立的 `#about` 说明页：状态档案、证明案例、分阶段路线图与参与入口。 |
 | [`src/components/`](src/components/) | 决策视图、可比性视角、工作底稿、公式沙盒、方法与边界。 |
 | [`scripts/verify-data.ts`](scripts/verify-data.ts) | 数据完整性和两个时点快照的命令行输出。 |
 | [`scripts/ocr.ts`](scripts/ocr.ts)、[`scripts/ocr-example.ts`](scripts/ocr-example.ts) | 可选 OCR CLI 与本地模拟桥接示例。 |

@@ -4,7 +4,7 @@ import type { OcrConfig } from '../core/ocr';
 import { localizeManifest } from '../i18n/data';
 import { useI18n } from '../i18n/I18nContext';
 import type { MessageKey } from '../i18n/messages';
-import { BrandMark } from './icons';
+import { SiteFooter } from './SiteFooter';
 import { RichTitle, SectionHeading } from './shared';
 import type { Dataset } from '../core/types';
 
@@ -152,23 +152,7 @@ export function MethodSection({ data }: { data: Dataset }) {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <div className="footer-brand">
-            <BrandMark size={28} />
-            <strong>FinAttest</strong>
-            <span>{t('footer.tagline')}</span>
-          </div>
-          <p className="footer-notice">{manifest.notice}</p>
-          <div className="footer-meta">
-            <span>{t('footer.pack', { version: manifest.version, releasedAt: manifest.releasedAt })}</span>
-            <a href={repo} target="_blank" rel="noreferrer">
-              {t('footer.source')}
-              <ArrowUpRight size={13} aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter data={data} />
     </>
   );
 }

@@ -9,6 +9,7 @@ import {
   translate,
   zhMessages,
 } from '../messages';
+import { storyCopy } from '../story';
 
 const currentAt = dataset.manifest.presets.find((preset) => preset.id === 'current')!.at;
 
@@ -41,6 +42,25 @@ describe('bilingual message dictionary', () => {
         'zh-CN',
       ),
     ).toContain('MAGIC');
+  });
+});
+
+describe('project story copy', () => {
+  it('keeps matching bilingual structures and the same evidence gates', () => {
+    const enStory = storyCopy.en;
+    const zhStory = storyCopy['zh-CN'];
+    expect(zhStory.hero.titleEm).toBe('把推理过程摆出来。');
+    expect(zhStory.principles).toHaveLength(enStory.principles.length);
+    expect(zhStory.why.problems).toHaveLength(enStory.why.problems.length);
+    expect(zhStory.now.capabilities).toHaveLength(enStory.now.capabilities.length);
+    expect(zhStory.now.limits).toHaveLength(enStory.now.limits.length);
+    expect(zhStory.roadmap.phases.map((phase) => phase.code)).toEqual(
+      enStory.roadmap.phases.map((phase) => phase.code),
+    );
+    expect(zhStory.roadmap.phases.map((phase) => phase.state)).toEqual(
+      enStory.roadmap.phases.map((phase) => phase.state),
+    );
+    expect(zhStory.join.audiences).toHaveLength(enStory.join.audiences.length);
   });
 });
 

@@ -45,9 +45,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dataset.locale = locale;
-    document.title = t('meta.title');
-    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (description) description.content = t('meta.description');
     try {
       window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
     } catch {

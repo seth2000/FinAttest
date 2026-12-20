@@ -1,4 +1,5 @@
 export type Locale = 'en' | 'zh-CN';
+export type AppPage = 'workbench' | 'about';
 
 export type Template = 'CORPORATE' | 'MINING' | 'BANK';
 export type AccountingBasis = 'IFRS' | 'USGAAP' | 'JGAAP';

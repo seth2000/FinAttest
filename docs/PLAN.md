@@ -114,6 +114,7 @@ The default comparison, Meridian vs Cedar & Finch on standardised EBITDA, has tw
 - Type a draft formula in a sandbox; it uses the same reported facts, parser, and evidence gates, and is never saved.
 - Switch the entire interface between English and Simplified Chinese from the header; the choice persists, computed messages localize too, and canonical IDs, formulas, amounts and original filing excerpts do not change.
 - See the OCR adapter's status in the boundary section: disabled by default, never called by the browser, and unable to write into the pack.
+- Open the dedicated bilingual project story from **About**: why the project exists, what is real now, what is not proven, and the gated P0–P4 path. Proof cards link straight into the working papers.
 
 ### 3.3 Implementation map
 
@@ -124,6 +125,7 @@ The default comparison, Meridian vs Cedar & Finch on standardised EBITDA, has tw
 | Evidence and calculation engine | `src/core/engine.ts` | One deterministic pipeline from `asOf` to facts, evidence, checks, metrics, and pair reports. Shared by CLI and browser. |
 | Restricted formula language | `src/core/formula.ts` | Identifiers, numbers, `+ - * / ( )`; no `eval`, functions, property access, or scripts. |
 | Bilingual overlay | `src/i18n/`, `data/locales/zh-CN.json` | UI copy and engine messages exist in both languages; data-derived text falls back to English when no Chinese overlay entry exists. |
+| Project story page | `src/components/ProjectStory.tsx`, `src/i18n/story.ts` | A first-time visitor can understand the problem, current evidence, limits and gated roadmap without reading the full plan first. |
 | Static interface | `src/App.tsx`, `src/components/`, `src/styles.css` | Makes the reasoning inspectable; no backend process. |
 | OCR boundary | `src/core/ocr.ts`, `data/ocr-config*.json`, `scripts/ocr*.ts` | `http-json` adapter, disabled by default; CLI-only; no publishing path from OCR text into evidence. |
 | Verification | `scripts/verify-data.ts`, Vitest files, `scripts/smoke.mjs` | Proves the data invariants, calculation rules, browser interactions, and mobile overflow checks. |

@@ -348,6 +348,115 @@ try {
   }
   step('both 390px language layouts avoid horizontal overflow and keep primary controls');
 
+  // Project story: reachable from the header, bilingual, responsive, and linked back to the workbench.
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.locator('.about-link').click();
+  await page.waitForSelector('#about-next');
+  await page.waitForTimeout(250);
+  assert.equal(await page.evaluate(() => window.location.hash), '#about');
+  assert.equal(
+    await page.title(),
+    'About FinAttest — Why it exists, where it stands, where it goes',
+  );
+  assert.match(await page.locator('h1').innerText(), /Financial data\s+should show its work\./);
+  assert.equal(
+    (await page.locator('#about-why h2').innerText()).replace(/\s+/g, ' '),
+    'A precise number can still be a bad answer.',
+  );
+  assert.deepEqual(await page.locator('.primary-nav a').allInnerTexts(), [
+    'Why',
+    'Now',
+    'Roadmap',
+    'Take part',
+  ]);
+  assert.equal(await page.locator('.snapshot-control').count(), 0);
+  assert.match(await page.locator('.header-cta').innerText(), /Workbench/);
+  assert.equal(await page.locator('.story-phase').count(), 5);
+  assert.equal(await page.getByTestId('story-phase-P0').getAttribute('data-state'), 'done');
+  assert.equal(await page.getByTestId('story-phase-P1').getAttribute('data-state'), 'next');
+  assert.equal(await page.getByTestId('story-phase-P3').getAttribute('data-state'), 'conditional');
+  assert.equal(await page.locator('.story-proof-card').count(), 4);
+  assert.match(await page.getByTestId('story-proof-GRP_MRDN').innerText(), /\$972m/);
+  assert.match(await page.getByTestId('story-proof-GRP_KNS').innerText(), /Review required/);
+  assert.match(await page.getByTestId('story-proof-GRP_AURE').innerText(), /Not applicable/);
+  step('the About page explains why, now and next in English with live proof cards and staged phases');
+  await auditAccessibility('English project story');
+  if (capture) {
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.screenshot({ path: path.join(root, 'docs/images/about-overview.png') });
+  }
+
+  await page.getByTestId('locale-zh-CN').click();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForTimeout(200);
+  assert.equal(
+    await page.title(),
+    '关于 FinAttest — 为什么做、现在如何、以后怎么走',
+  );
+  assert.match(await page.locator('h1').innerText(), /财务数据，应该[\s\S]*把推理过程摆出来。/);
+  assert.equal(
+    (await page.locator('#about-why h2').innerText()).replace(/\s+/g, ''),
+    '一个精确的数字，也可能是一个糟糕的答案。',
+  );
+  assert.deepEqual(await page.locator('.primary-nav a').allInnerTexts(), [
+    '为什么',
+    '现状',
+    '路线图',
+    '参与',
+  ]);
+  assert.match(await page.locator('.header-cta').innerText(), /工作台/);
+  assert.match(await page.locator('.story-dossier').innerText(), /P0 · 已交付/);
+  assert.match(await page.locator('.story-dossier').innerText(), /02 \/ 04/);
+  assert.match(await page.locator('.story-dossier').innerText(), /18/);
+  assert.match(await page.locator('.story-dossier').innerText(), /01/);
+  assert.match(await page.getByTestId('story-proof-GRP_KNS').innerText(), /需复核/);
+  assert.match(await page.getByTestId('story-proof-GRP_AURE').innerText(), /不适用/);
+  step('the About page switches to natural Chinese, including the status dossier and proof cards');
+  await auditAccessibility('Chinese project story');
+  if (capture) {
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.screenshot({ path: path.join(root, 'docs/images/about-overview-zh-CN.png') });
+    for (const [id, name] of [
+      ['about-now', 'about-now-zh-CN.png'],
+      ['about-next', 'about-next-zh-CN.png'],
+      ['about-join', 'about-join-zh-CN.png'],
+    ]) {
+      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(160);
+      await page.screenshot({ path: path.join(root, 'docs/images', name) });
+    }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  }
+
+  await page.getByTestId('story-proof-GRP_KNS').click();
+  await page.waitForSelector('#working-paper .workpaper');
+  await page.waitForTimeout(350);
+  assert.equal(await page.evaluate(() => window.location.hash), '#working-paper');
+  assert.equal(await page.locator('.workpaper-tab.is-active .tab-name').innerText(), 'Kanso');
+  assert.match(await page.locator('.formula-readout').innerText(), /需复核/);
+  assert.equal(await page.locator('.formula-copy h3').innerText(), '标准化 EBITDA');
+  step('a proof card on the About page deep-links into that issuer’s working paper');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.about-link').click();
+  await page.waitForSelector('#about-next');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForTimeout(200);
+  assert.match(await page.locator('h1').innerText(), /财务数据，应该/);
+  await noOverflow('390px Chinese project story');
+  await auditAccessibility('390px Chinese project story');
+  if (capture) {
+    await page.screenshot({ path: path.join(root, 'docs/images/about-mobile-zh-CN.png') });
+  }
+  await page.getByTestId('locale-en').click();
+  assert.match(await page.locator('h1').innerText(), /Financial data/);
+  await noOverflow('390px English project story');
+  await auditAccessibility('390px English project story');
+  if (capture) {
+    await page.screenshot({ path: path.join(root, 'docs/images/about-mobile.png') });
+  }
+  step('the project story is responsive in both languages and links back into the working papers');
+
   const nonLocalRequests = requests.filter((url) => !url.startsWith(baseUrl) && !url.startsWith('data:'));
   assert.deepEqual(nonLocalRequests, [], `unexpected external requests: ${nonLocalRequests.join(', ')}`);
   assert.equal(

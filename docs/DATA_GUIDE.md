@@ -355,6 +355,7 @@ The functions are deterministic and have no I/O. `data` is loaded once from JSON
 English is the canonical language of the data pack. Chinese is a presentation overlay keyed by stable IDs; it never changes IDs, amounts, dates, formulas or the source excerpts.
 
 - UI copy and dynamic engine messages live in [`src/i18n/messages.ts`](../src/i18n/messages.ts). Each key exists in both `enMessages` and `zhMessages`; TypeScript and a unit test enforce key parity.
+- The longer-form bilingual project story lives in [`src/i18n/story.ts`](../src/i18n/story.ts), with matching structured English and Chinese copy for the `#about` page. Its P0–P4 phases mirror the gates in the plan.
 - Data-backed text lives in [`data/locales/zh-CN.json`](../data/locales/zh-CN.json): `manifest`, `presets`, `companies`, `events`, `taxonomy`, `filings`, `formulas`, `rules` and `facts` (change notes). Missing Chinese entries fall back to English rather than breaking the page.
 - `compileView(data, asOf, locale)` localizes fact names, check rules and details, evidence summaries, metric definitions/messages and comparability flags inside the engine, so React does not re-implement domain wording.
 - Canonical field names such as `OPERATING_PROFIT`, `EBITDA_STD`, event IDs and ticker symbols stay the same in both languages. This keeps formulas and exports stable.

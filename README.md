@@ -32,6 +32,21 @@ Things you can actually do in the interface:
 - open the arithmetic term by term, then the filing excerpt behind each input;
 - move from 20 December 2026 back to 1 March 2026 and watch the later revision disappear;
 - edit a draft formula in a sandbox that uses the same restricted parser and evidence gates.
+- open the project story from **About** to see why the project exists, what is real now, and the gated roadmap.
+
+## Project story page
+
+The header’s **About / 项目说明** link opens a dedicated bilingual page at `#about` (`#about-why`, `#about-now`, `#about-next`, `#about-join`). It answers three questions for a first-time visitor:
+
+- **Why:** the same financial label can hide different arithmetic; a clean table can still be the wrong comparison; confidence without a trail is theatre.
+- **Now:** the delivered prototype, live proof cards, honest limits, and the validation evidence behind them.
+- **Next:** P0–P4 with time budgets, exit gates and the rule to narrow or stop when a gate fails.
+
+Proof cards on the story page deep-link into the relevant issuer’s working paper, and the header switches between the story navigation and the workbench controls.
+
+![Project story — English](docs/images/about-overview.png)
+
+[中文项目说明截图](docs/images/about-overview-zh-CN.png)
 
 ## Try it
 
@@ -62,6 +77,7 @@ The production output is plain files in `dist/` and uses relative asset paths, s
 6. **Change the definition, not the data.** In the formula sandbox choose **Add back impairment**. Meridian becomes $1.07bn and Cedar & Finch $981m. Kanso stays blocked and Aurelia stays not applicable. Type an invalid expression to see the parser refuse it.
 7. **Switch language.** Use **EN / 中文** in the header. The full interface, computed messages and facts localize live; the choice is remembered, and the initial choice follows the browser language. Original filing excerpts remain in their filing language.
 8. **Check the OCR boundary.** In Method, the OCR adapter shows **Disabled by config**. `npm run ocr:example` demonstrates zero calls while disabled, then a runnable local mock integration and a low-confidence review state.
+9. **Read the story.** Click **About** in the header. You land on `#about` with the problem, current status, P0–P4 roadmap, and ways to contribute. Click Kanso’s proof card to jump straight back to its working paper.
 
 ## How it works
 
@@ -96,6 +112,8 @@ There is no runtime backend. The browser bundles the JSON files and evaluates th
 | [`data/ocr-config.json`](data/ocr-config.json) | Default OCR config: **disabled**. The example is [`data/ocr-config.example.json`](data/ocr-config.example.json). |
 | [`src/core/`](src/core/) | Pure TypeScript domain engine: dataset validation, formula parser, evidence, calculations, comparisons, formatting, plus the optional OCR adapter. |
 | [`src/i18n/`](src/i18n/) | Chinese/English message dictionary, locale context and file-driven data overlays. |
+| [`src/i18n/story.ts`](src/i18n/story.ts) | Bilingual project-story copy: why, now, roadmap phases, participation, and closing principle. |
+| [`src/components/ProjectStory.tsx`](src/components/ProjectStory.tsx) | The dedicated `#about` page: status dossier, proof cards, staged roadmap and calls to participate. |
 | [`src/components/`](src/components/) | Interface sections: decision view, comparability lens, working paper, formula sandbox, method. |
 | [`scripts/verify-data.ts`](scripts/verify-data.ts) | Human-readable CLI output of pack integrity and the two snapshots. |
 | [`scripts/ocr.ts`](scripts/ocr.ts), [`scripts/ocr-example.ts`](scripts/ocr-example.ts) | Opt-in OCR CLI and runnable local mock bridge example. |

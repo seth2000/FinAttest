@@ -70,9 +70,14 @@ export function SectionHeading({
 
 export function RichTitle({ text }: { text: string }) {
   const [lead, emphasis] = text.split('|');
+  const needsSpace =
+    emphasis !== undefined &&
+    /[A-Za-z0-9.,!?;:]$/.test(lead.trimEnd()) &&
+    /^[A-Za-z0-9]/.test(emphasis.trimStart());
   return (
     <>
       {lead}
+      {needsSpace ? ' ' : ''}
       {emphasis !== undefined && <em>{emphasis}</em>}
     </>
   );
